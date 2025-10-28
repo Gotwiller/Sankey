@@ -30,8 +30,6 @@ if show_params:
             "Negative": 0,
             "Positive": 1
         }
-        st.text("")
-        st.text("")
         col11, col12, col13, col14 = st.columns([3,4,2,2])
         d_rs, d_re, d_s, d_e = date(2025,1,1), date(2026,1,1), date(2025,3,20), date(2025,9,20)
         # Date Range
@@ -51,18 +49,22 @@ if show_params:
         st.session_state.flux2 = st.slider("Number of outgoing flows from Stage 1:", min_value=1, max_value=15, value=6, step=1)
         st.session_state.flux3 = st.slider("Number of outgoing flows from Stage 2:", min_value=1, max_value=20, value=8, step=1)
 
-    height_params = 500 
+##Gestion des erreurs et affichage du graphique
+if (len(st.session_state.date_range) != 2):
+    st.warning("⚠️ The date range is invalid. Please select a valid period.")
 
-else : 
-    height_params = 850
+else:
+    fig= sf.sankey(app=0,sankey_direction=st.session_state.direction , target=st.session_state.selected_label, nb_flux_1=st.session_state.flux1, nb_flux_2=st.session_state.flux2, nb_flux_3=st.session_state.flux3, user_range=st.session_state.user_range, flows_details=st.session_state.flow_details, start_date=st.session_state.date_range[0], end_date=st.session_state.date_range[1])
 
-fig= sf.sankey(app=0,sankey_direction=st.session_state.direction , target=st.session_state.selected_label, nb_flux_1=st.session_state.flux1, nb_flux_2=st.session_state.flux2, nb_flux_3=st.session_state.flux3, user_range=st.session_state.user_range, flows_details=st.session_state.flow_details, start_date=st.session_state.date_range[0], end_date=st.session_state.date_range[1])
-
-fig.update_layout(
-    font_size=12,
-    plot_bgcolor='white',
-    paper_bgcolor='white',
-    height=height_params,
-)
-
-st.plotly_chart(fig, use_container_width=True)
+    if fig is None:
+        st.warning(
+                f"⚠️No events for the action “{st.session_state.selected_label}” found in the database with the current settings. "         
+                "Modify the settings or change the target action if it has no occurrences."
+            )
+        
+    else: 
+        fig.update_layout(
+            font=dict(color='white', size=14),
+        )
+        
+        st.plotly_chart(fig, use_container_width=True)

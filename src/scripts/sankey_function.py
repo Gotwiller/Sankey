@@ -33,309 +33,313 @@ def sankey (app=0, sankey_direction=1 , target="CaptureScene", nb_flux_1=6, nb_f
     #event_indices = df.index[df["label"] == event].tolist()
     event_indices = [(row["user.hash"], idx) for idx, row in df.iterrows() if row["label"] == event]
 
-    if sankey_direction == 1 : 
-        sequences = []
-        for user_hash, idx in event_indices:
-            liste_seq = df.loc[idx:idx + 3, "label"].tolist() 
-            path = [liste_seq [0],f"{liste_seq[1]}_1", f"{liste_seq[2]}_2", f"{liste_seq[3]}_3", user_hash]
-            sequences.append(path)
-        
-        ## N+1
-        transitions_p1 = [(seq[0], seq[1]) for seq in sequences]
+    if event_indices == []:
+        return None
 
-        if flows_details:
-            drop_others = True
-
-            transition_counts_p1 = Counter(transitions_p1).most_common(nb_flux_1)
-            labels_p1_split = [inner_tuple[1] for inner_tuple, value in transition_counts_p1]
-
-            transitions_p1_split = []
-            for seq in sequences :
-                if seq[1] in labels_p1_split:
-                    transitions_p1_split.append((seq[0], seq[1], seq[4]))
-            
-            ## Retirer bouclage
-            if drop_bouclage:
-                transitions_p1_split = [tuple(t) for t in transitions_p1_split if event not in t[1]]
-            
-            transition_counts_p1 = Counter(transitions_p1_split).most_common(150)
-
-        else : 
-            if drop_bouclage:
-                transitions_p1 = [tuple(t) for t in transitions_p1 if event not in t[1]]
-                
-            transition_counts_p1 = Counter(transitions_p1).most_common(nb_flux_1)
-                
-            transition_counts_p1= [((inner_tuple[0], *inner_tuple[1:]), value) for inner_tuple, value in transition_counts_p1]
-
-         ## Flux others
-        total_flow = (df["label"] == event).sum()
-        flows = sum([value for inner_tuple, value in transition_counts_p1])
-        flow_others = total_flow - flows
-        
-        labels_p1 = [inner_tuple[1] for inner_tuple, value in transition_counts_p1]
-        
-        if "Others" not in labels_p1 and drop_others == False:
-            transition_counts_p1.append((( event,"Others"), flow_others))    
-
-        ## N+2
-        transitions_p2 = []
-
-        for seq in sequences:
-            transitions_p2.append((seq[1], seq[2]))
-        transition_counts_p2 = Counter(transitions_p2).most_common(50)
-        transition_counts_p2 = [((inner_tuple[0], inner_tuple[1]), value) for inner_tuple, value in transition_counts_p2]
-
-        filtered_transition_counts_p2 = [
-            ((x, y), count)
-            for (x, y), count in transition_counts_p2
-            if x in labels_p1
-        ]
-        filtered_transition_counts_p2 = filtered_transition_counts_p2[:nb_flux_2]
-        """labels_p2_split_left = [inner_tuple[0] for inner_tuple, value in filtered_transition_counts_p2]
-        labels_p2_split_right = [inner_tuple[1] for inner_tuple, value in filtered_transition_counts_p2]
-        
-        transitions_p2_split = []
-        for seq in sequences :
-            if seq[1] in labels_p2_split_left and seq[2] in labels_p2_split_right :
-                transitions_p2_split.append((seq[1], seq[2], seq[4]))
-        
-        transition_counts_p2_split = Counter(transitions_p2_split).most_common(100)"""
-     
-        labels_p2 = [inner_tuple[1] for inner_tuple, value in filtered_transition_counts_p2]
-        ## N+3
-        transitions_p3 = []
-        for seq in sequences:
-            transitions_p3.append((seq[2], seq[3]))
-        transition_counts_p3 = Counter(transitions_p3).most_common(100)
-
-        filtered_transition_counts_p3 = [
-            ((x, y), count)
-            for (x, y), count in transition_counts_p3
-            if x in labels_p2
-        ]
-        filtered_transition_counts_p3 = filtered_transition_counts_p3[:nb_flux_3]
-
-        transition_counts = transition_counts_p1 + filtered_transition_counts_p2 + filtered_transition_counts_p3
-    
     else:
-        sequences = []
-        for user_hash, idx in event_indices:
-            liste_seq = df.loc[idx-3:idx, "label"].tolist() 
-            path = [f"{liste_seq[0]}_3", f"{liste_seq[1]}_2", f"{liste_seq[2]}_1", liste_seq [3], user_hash]
-            sequences.append(path)
+        if sankey_direction == 1 : 
+            sequences = []
+            for user_hash, idx in event_indices:
+                liste_seq = df.loc[idx:idx + 3, "label"].tolist() 
+                path = [liste_seq [0],f"{liste_seq[1]}_1", f"{liste_seq[2]}_2", f"{liste_seq[3]}_3", user_hash]
+                sequences.append(path)
+            
+            ## N+1
+            transitions_p1 = [(seq[0], seq[1]) for seq in sequences]
 
-        ## N-1
-        transitions_n1 = []
-        for seq in sequences:
-                transitions_n1.append((seq[2], seq[3]))
-        
-        if flows_details:
-            drop_others = True
-            transition_counts_n1 = Counter(transitions_n1).most_common(nb_flux_1)
+            if flows_details:
+                drop_others = True
+
+                transition_counts_p1 = Counter(transitions_p1).most_common(nb_flux_1)
+                labels_p1_split = [inner_tuple[1] for inner_tuple, value in transition_counts_p1]
+
+                transitions_p1_split = []
+                for seq in sequences :
+                    if seq[1] in labels_p1_split:
+                        transitions_p1_split.append((seq[0], seq[1], seq[4]))
+                
+                ## Retirer bouclage
+                if drop_bouclage:
+                    transitions_p1_split = [tuple(t) for t in transitions_p1_split if event not in t[1]]
+                
+                transition_counts_p1 = Counter(transitions_p1_split).most_common(150)
+
+            else : 
+                if drop_bouclage:
+                    transitions_p1 = [tuple(t) for t in transitions_p1 if event not in t[1]]
+                    
+                transition_counts_p1 = Counter(transitions_p1).most_common(nb_flux_1)
+                    
+                transition_counts_p1= [((inner_tuple[0], *inner_tuple[1:]), value) for inner_tuple, value in transition_counts_p1]
+
+            ## Flux others
+            total_flow = (df["label"] == event).sum()
+            flows = sum([value for inner_tuple, value in transition_counts_p1])
+            flow_others = total_flow - flows
             
-            labels_n1_split = [inner_tuple[0] for inner_tuple, value in transition_counts_n1]
+            labels_p1 = [inner_tuple[1] for inner_tuple, value in transition_counts_p1]
             
-            transitions_n1_split = []
+            if "Others" not in labels_p1 and drop_others == False:
+                transition_counts_p1.append((( event,"Others"), flow_others))    
+
+            ## N+2
+            transitions_p2 = []
+
+            for seq in sequences:
+                transitions_p2.append((seq[1], seq[2]))
+            transition_counts_p2 = Counter(transitions_p2).most_common(50)
+            transition_counts_p2 = [((inner_tuple[0], inner_tuple[1]), value) for inner_tuple, value in transition_counts_p2]
+
+            filtered_transition_counts_p2 = [
+                ((x, y), count)
+                for (x, y), count in transition_counts_p2
+                if x in labels_p1
+            ]
+            filtered_transition_counts_p2 = filtered_transition_counts_p2[:nb_flux_2]
+            """labels_p2_split_left = [inner_tuple[0] for inner_tuple, value in filtered_transition_counts_p2]
+            labels_p2_split_right = [inner_tuple[1] for inner_tuple, value in filtered_transition_counts_p2]
+            
+            transitions_p2_split = []
             for seq in sequences :
-                if seq[2] in labels_n1_split:
-                    transitions_n1_split.append((seq[2], seq[3], seq[4]))
-          
-            ## Retirer bouclage
-            if drop_bouclage:
-                transitions_n1_split = [tuple(t) for t in transitions_n1_split if event not in t[0]]
+                if seq[1] in labels_p2_split_left and seq[2] in labels_p2_split_right :
+                    transitions_p2_split.append((seq[1], seq[2], seq[4]))
             
-            transition_counts_n1 = Counter(transitions_n1_split).most_common(150)
-           
-        else : 
-            if drop_bouclage:
-                transitions_n1 = [tuple(t) for t in transitions_n1 if event not in t[0]]
-                
-            transition_counts_n1 = Counter(transitions_n1).most_common(nb_flux_1)
-                
-            transition_counts_n1= [((inner_tuple[0], *inner_tuple[1:]), value) for inner_tuple, value in transition_counts_n1]
+            transition_counts_p2_split = Counter(transitions_p2_split).most_common(100)"""
         
-        total_flow = (df["label"] == event).sum()
-        flows = sum([value for inner_tuple, value in transition_counts_n1])
-        flow_others = total_flow - flows
+            labels_p2 = [inner_tuple[1] for inner_tuple, value in filtered_transition_counts_p2]
+            ## N+3
+            transitions_p3 = []
+            for seq in sequences:
+                transitions_p3.append((seq[2], seq[3]))
+            transition_counts_p3 = Counter(transitions_p3).most_common(100)
 
-        labels_n1 = [inner_tuple[0] for inner_tuple, value in transition_counts_n1]
-        if "Others" not in labels_n1 and drop_others == False:
-            transition_counts_n1.append((( "Others", event), flow_others))    
-            labels_n1.append("Others")
+            filtered_transition_counts_p3 = [
+                ((x, y), count)
+                for (x, y), count in transition_counts_p3
+                if x in labels_p2
+            ]
+            filtered_transition_counts_p3 = filtered_transition_counts_p3[:nb_flux_3]
+
+            transition_counts = transition_counts_p1 + filtered_transition_counts_p2 + filtered_transition_counts_p3
         
-        ## N-2
-        transitions_n2 = []
-        for seq in sequences:
-            if len(seq) >= 2:
-                transitions_n2.append((seq[1], seq[2]))
-
-        transition_counts_n2 = Counter(transitions_n2).most_common(100)
-        transition_counts_n2 = [((inner_tuple[0], inner_tuple[1]), value) for inner_tuple, value in transition_counts_n2]
-
-        filtered_transition_counts_n2 = [
-            ((x, y), count)
-            for (x, y), count in transition_counts_n2
-            if y in labels_n1
-        ]
-        filtered_transition_counts_n2 = filtered_transition_counts_n2[:nb_flux_2]
-        labels_n2 = [inner_tuple[0] for inner_tuple, value in filtered_transition_counts_n2]
-        ## N-3
-        transitions_n3 = []
-        for seq in sequences:
-            if len(seq) >= 3:
-                transitions_n3.append((seq[0], seq[1]))
-
-        transition_counts_n3 = Counter(transitions_n3).most_common(100)
-        transition_counts_n3 = [((inner_tuple[0], inner_tuple[1]), value) for inner_tuple, value in transition_counts_n3]
-
-        filtered_transition_counts_n3 = [
-            ((x, y), count)
-            for (x, y), count in transition_counts_n3
-            if y in labels_n2
-        ]
-
-        filtered_transition_counts_n3 = filtered_transition_counts_n3[:nb_flux_3]
-        transition_counts = filtered_transition_counts_n2 + transition_counts_n1 + filtered_transition_counts_n3
-
-    ## Structuration données
-    #all_labels = sorted(set([str(label) for (transition, count) in transition_counts for label in transition]))
-    all_labels = sorted(set(
-        label for (transition, count) in transition_counts
-        for label in transition
-        if not (len(label) == 64 and label.isalnum())  # Exclut les chaînes de 64 caractères alphanumériques (hash SHA-256)
-    ))
-    label_to_index = {label: i for i, label in enumerate(all_labels)}
-
-    df_sankey = pd.DataFrame({
-        "source": [label_to_index[transition[0]] for transition, count in transition_counts],       
-        "target": [label_to_index[transition[1]] for transition, count in transition_counts],
-        "value": [count for transition, count in transition_counts]
-    })
-
-    ## Ajout du label comptage
-    node_values = {}
-    for i, label in enumerate(all_labels):
-        inflow = df_sankey[df_sankey["target"] == i]["value"].sum()
-        outflow = df_sankey[df_sankey["source"] == i]["value"].sum()
-        total = max(inflow, outflow)
-        node_values[i] = total
-
-    # ‼️ Besoin de trier les labels pour avoir le bon ordre dans counted_label
-    counted_label = [f"{all_labels[i]} ({node_values.get(i, 0)})" for i in range(len(all_labels))]
-    #sorted_data = sorted(counted_label, key=lambda s: int(s.split('(')[1].rstrip(')')), reverse=True)
-
-    def tri_key(element):
-        # 1. Détermine le groupe (0=pas de suffixe, 1=_1, 2=_2, 3=_3)
-        if '_1' in element:
-            groupe = 1
-        elif '_2' in element:
-            groupe = 2
-        elif '_3' in element:
-            groupe = 3
         else:
-            groupe = 0  # Pas de suffixe
+            sequences = []
+            for user_hash, idx in event_indices:
+                liste_seq = df.loc[idx-3:idx, "label"].tolist() 
+                path = [f"{liste_seq[0]}_3", f"{liste_seq[1]}_2", f"{liste_seq[2]}_1", liste_seq [3], user_hash]
+                sequences.append(path)
 
-        # 2. Extrait y (valeur entre parenthèses)
-        y = int(element.split('(')[1].split(')')[0])
+            ## N-1
+            transitions_n1 = []
+            for seq in sequences:
+                    transitions_n1.append((seq[2], seq[3]))
+            
+            if flows_details:
+                drop_others = True
+                transition_counts_n1 = Counter(transitions_n1).most_common(nb_flux_1)
+                
+                labels_n1_split = [inner_tuple[0] for inner_tuple, value in transition_counts_n1]
+                
+                transitions_n1_split = []
+                for seq in sequences :
+                    if seq[2] in labels_n1_split:
+                        transitions_n1_split.append((seq[2], seq[3], seq[4]))
+            
+                ## Retirer bouclage
+                if drop_bouclage:
+                    transitions_n1_split = [tuple(t) for t in transitions_n1_split if event not in t[0]]
+                
+                transition_counts_n1 = Counter(transitions_n1_split).most_common(150)
+            
+            else : 
+                if drop_bouclage:
+                    transitions_n1 = [tuple(t) for t in transitions_n1 if event not in t[0]]
+                    
+                transition_counts_n1 = Counter(transitions_n1).most_common(nb_flux_1)
+                    
+                transition_counts_n1= [((inner_tuple[0], *inner_tuple[1:]), value) for inner_tuple, value in transition_counts_n1]
+            
+            total_flow = (df["label"] == event).sum()
+            flows = sum([value for inner_tuple, value in transition_counts_n1])
+            flow_others = total_flow - flows
 
-        return (groupe, -y)  # -y pour tri décroissant
+            labels_n1 = [inner_tuple[0] for inner_tuple, value in transition_counts_n1]
+            if "Others" not in labels_n1 and drop_others == False:
+                transition_counts_n1.append((( "Others", event), flow_others))    
+                labels_n1.append("Others")
+            
+            ## N-2
+            transitions_n2 = []
+            for seq in sequences:
+                if len(seq) >= 2:
+                    transitions_n2.append((seq[1], seq[2]))
 
-    sorted_data = sorted(counted_label, key=tri_key)
+            transition_counts_n2 = Counter(transitions_n2).most_common(100)
+            transition_counts_n2 = [((inner_tuple[0], inner_tuple[1]), value) for inner_tuple, value in transition_counts_n2]
 
-    # Calcul nb de noeuds par étape
-    nb_noeuds_1 = sum(1 for label in all_labels if "_1" in label)
-    nb_noeuds_2 = sum(1 for label in all_labels if "_2" in label)
-    nb_noeuds_3 = sum(1 for label in all_labels if "_3" in label) 
+            filtered_transition_counts_n2 = [
+                ((x, y), count)
+                for (x, y), count in transition_counts_n2
+                if y in labels_n1
+            ]
+            filtered_transition_counts_n2 = filtered_transition_counts_n2[:nb_flux_2]
+            labels_n2 = [inner_tuple[0] for inner_tuple, value in filtered_transition_counts_n2]
+            ## N-3
+            transitions_n3 = []
+            for seq in sequences:
+                if len(seq) >= 3:
+                    transitions_n3.append((seq[0], seq[1]))
 
-    ##Gestion couleurs 
-    node_colors = [
-        "rgba(245, 100, 163, 0.8)" if "Others" in l else colors[i]
-        for i, l in enumerate(counted_label)
-    ]
-    
-    ## Placement des noeuds
-    x_positions = [None] * len(counted_label)
-    y_positions = [None] * len(counted_label)
-    
-    y_start = 0.05
-    y_step_1 = 1/nb_noeuds_1 - 0.02 / nb_noeuds_1 
-    y_step_2 = 1/nb_noeuds_2 - 0.02 / nb_noeuds_2
-    y_step_3 = 1/nb_noeuds_3 - 0.02 / nb_noeuds_3
+            transition_counts_n3 = Counter(transitions_n3).most_common(100)
+            transition_counts_n3 = [((inner_tuple[0], inner_tuple[1]), value) for inner_tuple, value in transition_counts_n3]
 
-    y_current_1, y_current_2, y_current_3 = y_start, y_start, y_start
+            filtered_transition_counts_n3 = [
+                ((x, y), count)
+                for (x, y), count in transition_counts_n3
+                if y in labels_n2
+            ]
 
-    if sankey_direction==1 :
-        for i, label in enumerate(counted_label):
-            if "Others" in label :
-                x_positions[i] = 0.1 
-                y_positions[i] = 0.1  
-            elif "_1" in label:
-                x_positions[i] = 0.3
-                y_positions[i] = y_current_1
-                y_current_1 += y_step_1
-            elif "_2" in label:
-                x_positions[i] = 0.6
-                y_positions[i] = y_current_2
-                y_current_2 += y_step_2
-            elif "_3" in label:
-                x_positions[i] = 0.98
-                y_positions[i] = y_current_3
-                y_current_3 += y_step_3
-            else :
-                x_positions[i] = 0.01
-                y_positions[i] = 0.5
+            filtered_transition_counts_n3 = filtered_transition_counts_n3[:nb_flux_3]
+            transition_counts = filtered_transition_counts_n2 + transition_counts_n1 + filtered_transition_counts_n3
+
+        ## Structuration données
+        #all_labels = sorted(set([str(label) for (transition, count) in transition_counts for label in transition]))
+        all_labels = sorted(set(
+            label for (transition, count) in transition_counts
+            for label in transition
+            if not (len(label) == 64 and label.isalnum())  # Exclut les chaînes de 64 caractères alphanumériques (hash SHA-256)
+        ))
+        label_to_index = {label: i for i, label in enumerate(all_labels)}
+
+        df_sankey = pd.DataFrame({
+            "source": [label_to_index[transition[0]] for transition, count in transition_counts],       
+            "target": [label_to_index[transition[1]] for transition, count in transition_counts],
+            "value": [count for transition, count in transition_counts]
+        })
+
+        ## Ajout du label comptage
+        node_values = {}
+        for i, label in enumerate(all_labels):
+            inflow = df_sankey[df_sankey["target"] == i]["value"].sum()
+            outflow = df_sankey[df_sankey["source"] == i]["value"].sum()
+            total = max(inflow, outflow)
+            node_values[i] = total
+
+        # ‼️ Besoin de trier les labels pour avoir le bon ordre dans counted_label
+        counted_label = [f"{all_labels[i]} ({node_values.get(i, 0)})" for i in range(len(all_labels))]
+        #sorted_data = sorted(counted_label, key=lambda s: int(s.split('(')[1].rstrip(')')), reverse=True)
+
+        def tri_key(element):
+            # 1. Détermine le groupe (0=pas de suffixe, 1=_1, 2=_2, 3=_3)
+            if '_1' in element:
+                groupe = 1
+            elif '_2' in element:
+                groupe = 2
+            elif '_3' in element:
+                groupe = 3
+            else:
+                groupe = 0  # Pas de suffixe
+
+            # 2. Extrait y (valeur entre parenthèses)
+            y = int(element.split('(')[1].split(')')[0])
+
+            return (groupe, -y)  # -y pour tri décroissant
+
+        sorted_data = sorted(counted_label, key=tri_key)
+
+        # Calcul nb de noeuds par étape
+        nb_noeuds_1 = sum(1 for label in all_labels if "_1" in label)
+        nb_noeuds_2 = sum(1 for label in all_labels if "_2" in label)
+        nb_noeuds_3 = sum(1 for label in all_labels if "_3" in label) 
+
+        ##Gestion couleurs 
+        node_colors = [
+            "rgba(245, 100, 163, 0.8)" if "Others" in l else colors[i]
+            for i, l in enumerate(counted_label)
+        ]
         
-        link_colors = [node_colors[tgt] for tgt in df_sankey["target"]]
+        ## Placement des noeuds
+        x_positions = [None] * len(counted_label)
+        y_positions = [None] * len(counted_label)
+        
+        y_start = 0.05
+        y_step_1 = 1/nb_noeuds_1 - 0.02 / nb_noeuds_1 
+        y_step_2 = 1/nb_noeuds_2 - 0.02 / nb_noeuds_2
+        y_step_3 = 1/nb_noeuds_3 - 0.02 / nb_noeuds_3
 
-    else : 
-        for i, label in enumerate(counted_label):
-            if "Others" in label :
-                x_positions[i] = 0.9 
-                y_positions[i] = 0.05
-            elif "_1" in label:
-                x_positions[i] = 0.7
-                y_positions[i] = y_current_1
-                y_current_1 += y_step_1
-            elif "_2" in label:
-                x_positions[i] = 0.4
-                y_positions[i] = y_current_2
-                y_current_2 += y_step_2
-            elif "_3" in label:
-                x_positions[i] = 0.02
-                y_positions[i] = y_current_3
-                y_current_3 += y_step_3
-            else :
-                x_positions[i] = 0.99
-                y_positions[i] = 0.5
+        y_current_1, y_current_2, y_current_3 = y_start, y_start, y_start
 
-            link_colors = [node_colors[src] for src in df_sankey["source"]]
+        if sankey_direction==1 :
+            for i, label in enumerate(counted_label):
+                if "Others" in label :
+                    x_positions[i] = 0.1 
+                    y_positions[i] = 0.1  
+                elif "_1" in label:
+                    x_positions[i] = 0.3
+                    y_positions[i] = y_current_1
+                    y_current_1 += y_step_1
+                elif "_2" in label:
+                    x_positions[i] = 0.6
+                    y_positions[i] = y_current_2
+                    y_current_2 += y_step_2
+                elif "_3" in label:
+                    x_positions[i] = 0.98
+                    y_positions[i] = y_current_3
+                    y_current_3 += y_step_3
+                else :
+                    x_positions[i] = 0.01
+                    y_positions[i] = 0.5
+            
+            link_colors = [node_colors[tgt] for tgt in df_sankey["target"]]
 
-    # Traçage de la figure        
-    if flows_details == True:
-        pad_auto = 100
-    else:
-        pad_auto = 30
+        else : 
+            for i, label in enumerate(counted_label):
+                if "Others" in label :
+                    x_positions[i] = 0.9 
+                    y_positions[i] = 0.05
+                elif "_1" in label:
+                    x_positions[i] = 0.7
+                    y_positions[i] = y_current_1
+                    y_current_1 += y_step_1
+                elif "_2" in label:
+                    x_positions[i] = 0.4
+                    y_positions[i] = y_current_2
+                    y_current_2 += y_step_2
+                elif "_3" in label:
+                    x_positions[i] = 0.02
+                    y_positions[i] = y_current_3
+                    y_current_3 += y_step_3
+                else :
+                    x_positions[i] = 0.99
+                    y_positions[i] = 0.5
 
-    fig = go.Figure(go.Sankey(
-        node=dict(
-            pad=pad_auto,
-            thickness=15,
-            label=counted_label,
-            color=node_colors,
-            x=x_positions,
-            y=y_positions,
-        ),
-        link=dict(
-            source=df_sankey['source'],
-            target=df_sankey['target'],
-            value=df_sankey['value'],
-            color=link_colors,
-         #  customdata=df_sankey['source'],
-         #  hovertemplate="Custom: %{customdata}<br>Value: %{value}<extra></extra>"
-        )   
-    )) 
-    return(fig)
+                link_colors = [node_colors[src] for src in df_sankey["source"]]
+
+        # Traçage de la figure        
+        if flows_details == True:
+            pad_auto = 100
+        else:
+            pad_auto = 30
+
+        fig = go.Figure(go.Sankey(
+            node=dict(
+                pad=pad_auto,
+                thickness=15,
+                label=counted_label,
+                color=node_colors,
+                x=x_positions,
+                y=y_positions,
+            ),
+            link=dict(
+                source=df_sankey['source'],
+                target=df_sankey['target'],
+                value=df_sankey['value'],
+                color=link_colors,
+            #  customdata=df_sankey['source'],
+            #  hovertemplate="Custom: %{customdata}<br>Value: %{value}<extra></extra>"
+            )   
+        )) 
+        return(fig)
 
 """
         link=dict(
