@@ -1,0 +1,6 @@
+streamlit
+datetime
+pandas
+plotly
+collections
+scripts
