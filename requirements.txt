@@ -1,7 +1,9 @@
 streamlit
 streamlit-extras
-datetime
 pandas
 plotly
-collections
 scripts
+DotENV
+scikit-learn
+seaborn
+nbformat

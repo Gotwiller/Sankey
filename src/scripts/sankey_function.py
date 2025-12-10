@@ -4,13 +4,7 @@ from collections import Counter
 from .colors import colors
 from datetime import datetime
 
-def sankey (app=0, sankey_direction=1 , target="CaptureScene", nb_flux_1=6, nb_flux_2=8, nb_flux_3=10, user_range=[0,100], drop_bouclage=False, drop_others=False, flows_details=False, start_date=None, end_date=None):
-    ## Chargement données
-    #xHighlight
-    if app == 0:
-        df= pd.read_csv('Data/xH/final_dataset.csv', sep=',')
-    elif app == 1:
-        df= pd.read_csv('Data/3DStory/final_dataset.csv', sep=',')
+def sankey (df, app=0, sankey_direction=1 , target="CaptureScene", nb_flux_1=6, nb_flux_2=8, nb_flux_3=10, user_range=[0,100], drop_bouclage=False, drop_others=False, flows_details=False, start_date=None, end_date=None):
     
     if start_date and end_date:
         start_obj = datetime.strptime(str(start_date), "%Y-%m-%d")  
@@ -41,8 +35,18 @@ def sankey (app=0, sankey_direction=1 , target="CaptureScene", nb_flux_1=6, nb_f
             sequences = []
             for user_hash, idx in event_indices:
                 liste_seq = df.loc[idx:idx + 3, "label"].tolist() 
-                path = [liste_seq [0],f"{liste_seq[1]}_1", f"{liste_seq[2]}_2", f"{liste_seq[3]}_3", user_hash]
-                sequences.append(path)
+                if len(liste_seq) >= 4:
+                    path = [liste_seq [0],f"{liste_seq[1]}_1", f"{liste_seq[2]}_2", f"{liste_seq[3]}_3", user_hash]
+                    sequences.append(path)
+                elif len(liste_seq) == 3:
+                    path = [liste_seq [0],f"{liste_seq[1]}_1", f"{liste_seq[2]}_2", user_hash]
+                    sequences.append(path)
+                elif len(liste_seq) == 2:
+                    path = [liste_seq [0],f"{liste_seq[1]}_1", user_hash]
+                    sequences.append(path)
+                else:
+                    path = [liste_seq [0], user_hash]
+                    sequences.append(path)
             
             ## N+1
             transitions_p1 = [(seq[0], seq[1]) for seq in sequences]
@@ -126,8 +130,18 @@ def sankey (app=0, sankey_direction=1 , target="CaptureScene", nb_flux_1=6, nb_f
             sequences = []
             for user_hash, idx in event_indices:
                 liste_seq = df.loc[idx-3:idx, "label"].tolist() 
-                path = [f"{liste_seq[0]}_3", f"{liste_seq[1]}_2", f"{liste_seq[2]}_1", liste_seq [3], user_hash]
-                sequences.append(path)
+                if len(liste_seq) >= 4:
+                    path = [f"{liste_seq[0]}_3", f"{liste_seq[1]}_2", f"{liste_seq[2]}_1", liste_seq [3], user_hash]
+                    sequences.append(path)
+                elif len(liste_seq) == 3:
+                    path = [f"{liste_seq[1]}_2", f"{liste_seq[2]}_1", liste_seq [3], user_hash]
+                    sequences.append(path)
+                elif len(liste_seq) == 2:
+                    path = [f"{liste_seq[2]}_1", liste_seq [3], user_hash]
+                    sequences.append(path)
+                else:
+                    path = [liste_seq [0], user_hash]
+                    sequences.append(path)
 
             ## N-1
             transitions_n1 = []
@@ -245,7 +259,8 @@ def sankey (app=0, sankey_direction=1 , target="CaptureScene", nb_flux_1=6, nb_f
 
             return (groupe, -y)  # -y pour tri décroissant
 
-        sorted_data = sorted(counted_label, key=tri_key)
+        # TRIER les flux en desc
+        #sorted_data = sorted(counted_label, key=tri_key)
 
         # Calcul nb de noeuds par étape
         nb_noeuds_1 = sum(1 for label in all_labels if "_1" in label)
@@ -262,30 +277,38 @@ def sankey (app=0, sankey_direction=1 , target="CaptureScene", nb_flux_1=6, nb_f
         x_positions = [None] * len(counted_label)
         y_positions = [None] * len(counted_label)
         
-        y_start = 0.05
-        y_step_1 = 1/nb_noeuds_1 - 0.02 / nb_noeuds_1 
-        y_step_2 = 1/nb_noeuds_2 - 0.02 / nb_noeuds_2
-        y_step_3 = 1/nb_noeuds_3 - 0.02 / nb_noeuds_3
+        y_start = 0.01
+        has_others = "Others" in all_labels
+        if has_others:
+            y_step_1 = (1 - 0.05) / (nb_noeuds_1 + 1)  # +1 pour "Others"
+            y_step_2 = (1 - 0.05) / (nb_noeuds_2 + 1)
+            y_step_3 = (1 - 0.05) / (nb_noeuds_3 + 1)
+        else:
+            y_step_1 = (1 - 0.05) / nb_noeuds_1
+            y_step_2 = (1 - 0.05) / nb_noeuds_2
+            y_step_3 = (1 - 0.05) / nb_noeuds_3
 
         y_current_1, y_current_2, y_current_3 = y_start, y_start, y_start
+
+        has_others = any("Others" in l for l in counted_label)
 
         if sankey_direction==1 :
             for i, label in enumerate(counted_label):
                 if "Others" in label :
-                    x_positions[i] = 0.1 
-                    y_positions[i] = 0.1  
+                    x_positions[i] = 0.3 
+                    y_positions[i] = 0.01 
                 elif "_1" in label:
                     x_positions[i] = 0.3
-                    y_positions[i] = y_current_1
                     y_current_1 += y_step_1
+                    y_positions[i] = y_current_1
                 elif "_2" in label:
                     x_positions[i] = 0.6
-                    y_positions[i] = y_current_2
                     y_current_2 += y_step_2
+                    y_positions[i] = y_current_2
                 elif "_3" in label:
                     x_positions[i] = 0.98
-                    y_positions[i] = y_current_3
                     y_current_3 += y_step_3
+                    y_positions[i] = y_current_3
                 else :
                     x_positions[i] = 0.01
                     y_positions[i] = 0.5
@@ -339,15 +362,7 @@ def sankey (app=0, sankey_direction=1 , target="CaptureScene", nb_flux_1=6, nb_f
             #  hovertemplate="Custom: %{customdata}<br>Value: %{value}<extra></extra>"
             )   
         )) 
-        return(fig)
+        ## Couleur des labels 
+        fig.update_traces(textfont=dict(color="black", size=14))
 
-"""
-        link=dict(
-            source=[1,2],
-            target=[2,3],
-            value= [2,5],
-            #color=link_colors,
-            customdata=["tttt","dd"],
-            hovertemplate="Custom: %{customdata}<br>Value: %{value}<extra></extra>"
-        )
-"""   
+        return(fig)
