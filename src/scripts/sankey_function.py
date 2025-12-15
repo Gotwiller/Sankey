@@ -1,11 +1,14 @@
 import pandas as pd
 import plotly.graph_objects as go
 from collections import Counter
+#from colors import colors
 from .colors import colors
 from datetime import datetime
+import time
+
+start_time = time.time()
 
 def sankey (df, app=0, sankey_direction=1 , target="CaptureScene", nb_flux_1=6, nb_flux_2=8, nb_flux_3=10, user_range=[0,100], drop_bouclage=False, drop_others=False, flows_details=False, start_date=None, end_date=None):
-    
     if start_date and end_date:
         start_obj = datetime.strptime(str(start_date), "%Y-%m-%d")  
         start_s = int(start_obj.timestamp() * 1000)  
@@ -24,9 +27,11 @@ def sankey (df, app=0, sankey_direction=1 , target="CaptureScene", nb_flux_1=6, 
     df = df.sort_values(['user.hash', 'timestamp']).reset_index(drop=True)
     
     event= target
-    #event_indices = df.index[df["label"] == event].tolist()
-    event_indices = [(row["user.hash"], idx) for idx, row in df.iterrows() if row["label"] == event]
-
+    ####Opti code
+    #event_indices_old = [(row["user.hash"], idx) for idx, row in df.iterrows() if row["label"] == event]
+    event_rows = df[df["label"] == event]
+    event_indices = list(zip(event_rows["user.hash"], event_rows.index)) 
+   
     if event_indices == []:
         return None
 
@@ -366,3 +371,11 @@ def sankey (df, app=0, sankey_direction=1 , target="CaptureScene", nb_flux_1=6, 
         fig.update_traces(textfont=dict(color="black", size=14))
 
         return(fig)
+
+df= pd.read_csv("data/3DStory/final_dataset.csv")
+fig = sankey(df,0,1,"SELECT_SCENE")
+fig.show()
+
+end_time = time.time()
+duration = end_time - start_time
+print(duration)
