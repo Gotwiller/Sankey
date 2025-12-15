@@ -374,8 +374,7 @@ def sankey (df, app=0, sankey_direction=1 , target="CaptureScene", nb_flux_1=6, 
 
 df= pd.read_csv("data/3DStory/final_dataset.csv")
 fig = sankey(df,0,1,"SELECT_SCENE")
-fig.show()
 
 end_time = time.time()
 duration = end_time - start_time
-print(duration)
+#print(duration)

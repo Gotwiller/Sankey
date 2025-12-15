@@ -12,8 +12,8 @@ load_dotenv()
 project_path = os.getenv("PROJECT_PATH")
 st.set_page_config(
     layout="wide",
-    page_title="3DEXCITE Analytics",
-    page_icon="📊",
+    page_title="Sankey xHighlight",
+    page_icon="🔀",
     )
 
 page = st.radio(
