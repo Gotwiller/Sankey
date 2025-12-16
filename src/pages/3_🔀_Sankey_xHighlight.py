@@ -14,13 +14,6 @@ st.set_page_config(
     layout="wide",
     page_title="Sankey xHighlight",
     page_icon="🔀",
-    )
-
-page = st.radio(
-    "Navigation :",
-    ["Sankey Tool", "Dashboard"],
-    horizontal=True,
-    label_visibility="collapsed"
 )
 
 df = pd.read_csv(project_path + "/data/xH/final_dataset.csv")

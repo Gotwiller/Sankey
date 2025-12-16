@@ -23,6 +23,7 @@ st.set_page_config(
 #last_date = datetime.fromtimestamp(last_timestamp/1000)
 #d_re, d_e = date(last_date.year,last_date.month,last_date.day), date(last_date.year,last_date.month,last_date.day)
 #st.session_state.date_range= st.date_input("Select a Daterange", value=(d_s,d_e), min_value=d_rs, max_value=d_re, format="MM.DD.YYYY")
+df = pd.read_csv(project_path + "/data/xH/final_dataset.csv")
 colL, colR = st.columns(2)
 ######################################## Colonne gauche
 with colL:

@@ -6,15 +6,44 @@ from datetime import datetime
 import os
 from dotenv import load_dotenv
 
+# --- Configuration de la page ---
+st.set_page_config(
+    initial_sidebar_state="collapsed",
+    layout="wide",
+    page_title="3DEXCITE Analytics",
+    page_icon="🏠"
+)
+
+st.markdown(
+    """
+    <script>
+        window.addEventListener('load', function() {
+            const sidebar = document.querySelector('[data-testid="stSidebar"]');
+            if (sidebar) {
+                sidebar.style.transition = 'margin-left 0.3s';
+                sidebar.style.marginLeft = '-20rem';
+            }
+        });
+    </script>
+    """,
+    unsafe_allow_html=True
+)
+
 # Gestion de la variable d'environnement nécessaire à bash pour executer le code
 load_dotenv()
 project_path = os.getenv("PROJECT_PATH")
 
-# --- Configuration de la page ---
-st.set_page_config(
-    layout="wide",
-    page_title="3DEXCITE Analytics",
-    page_icon="🏠"
+
+
+st.markdown(
+    """
+<style>
+    [data-testid="collapsedControl"] {
+        display: none
+    }
+</style>
+""",
+    unsafe_allow_html=True,
 )
 
 # --- Ajouter un logo (optionnel) ---
