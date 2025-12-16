@@ -2,13 +2,13 @@ import pandas as pd
 import plotly.graph_objects as go
 from collections import Counter
 #from colors import colors
-from .colors import colors
+from colors import colors
 from datetime import datetime
 import time
 
 start_time = time.time()
 
-def sankey (df, app=0, sankey_direction=1 , target="CaptureScene", nb_flux_1=6, nb_flux_2=8, nb_flux_3=10, user_range=[0,100], drop_bouclage=False, drop_others=False, flows_details=False, start_date=None, end_date=None):
+def sankey (df, sankey_direction=1 , target="CaptureScene", nb_flux_1=6, nb_flux_2=8, nb_flux_3=10, user_range=[0,100], drop_bouclage=False, drop_others=False, flows_details=False, start_date=None, end_date=None, show_params=True):
     if start_date and end_date:
         start_obj = datetime.strptime(str(start_date), "%Y-%m-%d")  
         start_s = int(start_obj.timestamp() * 1000)  
@@ -367,16 +367,40 @@ def sankey (df, app=0, sankey_direction=1 , target="CaptureScene", nb_flux_1=6, 
             #  hovertemplate="Custom: %{customdata}<br>Value: %{value}<extra></extra>"
             )   
         )) 
+
+         # Gestion des paramètres d'affichage
+        if show_params:
+            height_custom = 450
+        else:
+            height_custom = 600
+
+        fig.update_layout(
+            font=dict(color='white', size=14),
+            height = height_custom,
+        )
+
         ## Couleur des labels 
         fig.update_traces(textfont=dict(color="black", size=14))
 
-        return(fig)
+        return(fig, x_positions, y_positions)
 
-"""
+
 df= pd.read_csv("data/3DStory/final_dataset.csv")
-fig = sankey(df,0,1,"SELECT_SCENE")
+
+first_timestamp = df['timestamp'].min()
+timestamp_sec = first_timestamp / 1000.0
+start_obj = datetime.fromtimestamp(timestamp_sec)
+start_str = start_obj.strftime("%Y-%m-%d")
+
+last_timestamp = df['timestamp'].max()
+timestamp_sec = last_timestamp / 1000.0
+end_obj = datetime.fromtimestamp(timestamp_sec)
+end_str = end_obj.strftime("%Y-%m-%d")
+
+fig, x_positions, y_positions = sankey (df, sankey_direction=1 , target="UNDO", nb_flux_1=4, nb_flux_2=6, nb_flux_3=8, user_range=[58,100], start_date= start_str, end_date= end_str)
+fig.show()
 
 end_time = time.time()
 duration = end_time - start_time
 #print(duration)
-"""
+

@@ -74,18 +74,13 @@ if (len(st.session_state.date_range) != 2):
     st.warning("⚠️ The date range is invalid. Please select a valid period.")
 
 else:
-    sankey_fig= sf.sankey(df=df, app=0,sankey_direction=st.session_state.direction , target=st.session_state.selected_label, nb_flux_1=st.session_state.flux1, nb_flux_2=st.session_state.flux2, nb_flux_3=st.session_state.flux3, user_range=st.session_state.user_range, flows_details=st.session_state.flow_details, start_date=st.session_state.date_range[0], end_date=st.session_state.date_range[1])
+    sankey_fig= sf.sankey(df=df,sankey_direction=st.session_state.direction , target=st.session_state.selected_label, nb_flux_1=st.session_state.flux1, nb_flux_2=st.session_state.flux2, nb_flux_3=st.session_state.flux3, user_range=st.session_state.user_range, flows_details=st.session_state.flow_details, start_date=st.session_state.date_range[0], end_date=st.session_state.date_range[1], show_params=show_params)
 
     if sankey_fig is None:
         st.warning(
                 f"⚠️No events for the action “{st.session_state.selected_label}” found in the database with the current settings. "         
                 "Modify the settings or change the target action if it has no occurrences."
             )
-        
-    else: 
-        sankey_fig.update_layout(
-            font=dict(color='white', size=14),
-        )
-
-st.session_state.sankey_fig = sankey_fig   
-st.plotly_chart(st.session_state.sankey_fig, use_container_width=True)
+    else:
+        st.session_state.sankey_fig = sankey_fig   
+        st.plotly_chart(st.session_state.sankey_fig, use_container_width=True)
