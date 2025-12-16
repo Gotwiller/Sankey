@@ -15,4 +15,12 @@ st.set_page_config(
     layout="wide",
     page_title="T3 3DStory",
     page_icon="📊"
-    )
+
+df = pd.read_csv(project_path + "/data/3DStory/final_dataset.csv")
+matrix_fig = mf.matrix_activity(df)
+st.session_state.matrix_fig = matrix_fig
+
+if "matrix_fig" in st.session_state:
+    st.plotly_chart(st.session_state.matrix_fig, use_container_width=True)
+
+)
