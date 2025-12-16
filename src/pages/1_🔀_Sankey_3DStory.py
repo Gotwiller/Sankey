@@ -24,6 +24,7 @@ st.set_page_config(
 #    label_visibility="collapsed"
 #)
 
+df = pd.read_csv(project_path + "/data/3DStory/final_dataset.csv")
 ### Préparation des options du dropdown
 labels_df = pd.read_csv(project_path + "/data/3DStory/all_labels.csv")
 
@@ -54,7 +55,6 @@ if show_params:
         d_rs,  d_s = date(2025,1,1), date(2025,1,1)
 
         # Valeurs par défaut
-        df = pd.read_csv(project_path + "/data/3DStory/final_dataset.csv")
         last_timestamp = df['timestamp'].max()
         last_date = datetime.fromtimestamp(last_timestamp/1000)
         d_re, d_e = date(last_date.year,last_date.month,last_date.day), date(last_date.year,last_date.month,last_date.day)

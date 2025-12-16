@@ -1,8 +1,7 @@
 import pandas as pd
 import plotly.graph_objects as go
 from collections import Counter
-#from colors import colors
-from colors import colors
+from .colors import colors
 from datetime import datetime
 import time
 
@@ -382,9 +381,9 @@ def sankey (df, sankey_direction=1 , target="CaptureScene", nb_flux_1=6, nb_flux
         ## Couleur des labels 
         fig.update_traces(textfont=dict(color="black", size=14))
 
-        return(fig, x_positions, y_positions)
+        return(fig)
 
-
+"""
 df= pd.read_csv("data/3DStory/final_dataset.csv")
 
 first_timestamp = df['timestamp'].min()
@@ -403,4 +402,4 @@ fig.show()
 end_time = time.time()
 duration = end_time - start_time
 #print(duration)
-
+"""
