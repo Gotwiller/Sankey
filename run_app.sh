@@ -30,8 +30,12 @@ echo "Lockfile créé. Début de l'exécution du script."
 trap 'rm -f "$LOCKFILE"; echo "Lockfile supprimé. Fin du script."' EXIT
 
 # --- CODE ---
+cd "/c/nginx"
+./nginx &
 source "$PROJECT_PATH/env/Scripts/activate"
-streamlit run "$PROJECT_PATH/src/Home.py" --server.port=8502 --server.headless=true
-# sleep 100
+#streamlit run "$PROJECT_PATH/src/Home.py" --server.port=8502 --server.headless=true
+export STREAMLIT_SERVER_ENABLE_XSRF_PROTECTION="false"
+export STREAMLIT_SERVER_ENABLE_CORS="false"
+streamlit run "$PROJECT_PATH/src/Home.py" --server.port=8502 --server.address=0.0.0.0 --server.headless=true
 
 # Le lockfile sera automatiquement supprimé grâce au 'trap EXIT'
