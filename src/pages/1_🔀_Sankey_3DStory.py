@@ -35,21 +35,25 @@ dropdown_options.sort()
 ###Initialisation des paramètres
 
 
-### Display de la page
-show_params = st.checkbox("Display parameters", value=True)
+col1, col2 = st.columns([3,2])
 
-### Affichage des paramètres
-if show_params:
-    col1, col2 = st.columns([3,2])
-
-    with col1:
-        st.header("Interactive Sankey Tool:")
+with col1:
+    col01, col02 = st.columns([2,2], vertical_alignment="center")
+    with col01:
+        st.header("Interactive Sankey Tool")
         #Mapping des options
         direction_mapping = {
             "End": 0,
             "Start": 1
         }
-        col11, col12, col13, col14 = st.columns([3,3,2,2])
+    with col02:
+        show_params = st.checkbox("Display parameters", value=True)
+
+### Affichage des paramètres
+
+if show_params:
+    with col1:
+        col11, col12, col13, col14 = st.columns([3,3,2,2], vertical_alignment="center")
 
         # Gestion des dates 
         d_rs,  d_s = date(2025,1,1), date(2025,1,1)
@@ -81,7 +85,7 @@ if (len(st.session_state.date_range) != 2):
     st.warning("⚠️ The date range is invalid. Please select a valid period.")
 
 else:
-    sankey_fig= sf.sankey(df=df,sankey_direction=st.session_state.direction , target=st.session_state.selected_label, nb_flux_1=st.session_state.flux1, nb_flux_2=st.session_state.flux2, nb_flux_3=st.session_state.flux3, user_range=st.session_state.user_range, flows_details=st.session_state.flow_details, start_date=st.session_state.date_range[0], end_date=st.session_state.date_range[1])
+    sankey_fig= sf.sankey(df=df,sankey_direction=st.session_state.direction , target=st.session_state.selected_label, nb_flux_1=st.session_state.flux1, nb_flux_2=st.session_state.flux2, nb_flux_3=st.session_state.flux3, user_range=st.session_state.user_range, flows_details=st.session_state.flow_details, start_date=st.session_state.date_range[0], end_date=st.session_state.date_range[1], show_params=show_params)
 
     if sankey_fig is None:
         st.warning(

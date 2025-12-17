@@ -25,23 +25,26 @@ dropdown_options = [
         label for label in labels_df["label"].dropna().unique()
 ]
 dropdown_options.sort()
-###Initialisation des paramètres
 
 
-### Display de la page
-show_params = st.checkbox("Display parameters", value=True)
+col1, col2 = st.columns([3,2])
 
-### Affichage des paramètres
-if show_params:
-    col1, col2 = st.columns([3,2])
-
-    with col1:
+with col1:
+    col01, col02 = st.columns([2,2], vertical_alignment="center")
+    with col01:
         st.header("Interactive Sankey Tool:")
         #Mapping des options
         direction_mapping = {
             "End": 0,
             "Start": 1
         }
+    with col02:
+        show_params = st.checkbox("Display parameters", value=True)
+
+
+### Affichage des paramètres
+if show_params:     
+    with col1:   
         col11, col12, col13, col14 = st.columns([3,3,2,2])
 
         # Gestion des dates 
