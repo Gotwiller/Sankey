@@ -25,6 +25,7 @@ def sankey (df, sankey_direction=1 , target="CaptureScene", nb_flux_1=6, nb_flux
 
     df = df.sort_values(['user.hash', 'timestamp']).reset_index(drop=True)
     
+    ##Indexation des événements cibles
     event= target
     ####Opti code
     #event_indices_old = [(row["user.hash"], idx) for idx, row in df.iterrows() if row["label"] == event]
@@ -221,12 +222,11 @@ def sankey (df, sankey_direction=1 , target="CaptureScene", nb_flux_1=6, nb_flux
             transition_counts = filtered_transition_counts_n2 + transition_counts_n1 + filtered_transition_counts_n3
 
         ## Structuration données
-        #all_labels = sorted(set([str(label) for (transition, count) in transition_counts for label in transition]))
-        all_labels = sorted(set(
+        all_labels = list({
             label for (transition, count) in transition_counts
             for label in transition
-            if not (len(label) == 64 and label.isalnum())  # Exclut les chaînes de 64 caractères alphanumériques (hash SHA-256)
-        ))
+            if not (len(label) == 64 and label.isalnum())
+        })
         label_to_index = {label: i for i, label in enumerate(all_labels)}
 
         df_sankey = pd.DataFrame({

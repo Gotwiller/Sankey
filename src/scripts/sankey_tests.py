@@ -38,9 +38,9 @@ df = df.sort_values(['user.hash', 'timestamp']).reset_index(drop=True)
 # Paramètres
 event = "UNDO"
 sankey_direction = 1
-nb_flux_1 = 4
-nb_flux_2 = 6
-nb_flux_3 = 8
+nb_flux_1 = 2
+nb_flux_2 = 2
+nb_flux_3 = 2
 drop_bouclage = False
 drop_others = False
 flows_details = False
@@ -111,6 +111,35 @@ all_labels = sorted(set(
     for label in transition
     if not (len(label) == 64 and label.isalnum())
 ))
+
+
+
+
+
+# Mettre target au début de la liste
+target_index = [i for i, label in enumerate(all_labels) if label == event]
+if target_index:
+    target_label = all_labels.pop(target_index[0])  # Prendre le premier index trouvé
+
+# Séparer les labels selon leur suffixe
+labels_1 = [label for label in all_labels if label.endswith("_1")]
+labels_2 = [label for label in all_labels if label.endswith("_2")]
+labels_3 = [label for label in all_labels if label.endswith("_3")]
+others = [label for label in all_labels if not (label.endswith(("_1", "_2", "_3")))]
+
+all_labels = []
+if target_label is not None:
+    all_labels.append(target_label)
+all_labels.extend(others)
+all_labels.extend(labels_1)
+all_labels.extend(labels_2)
+all_labels.extend(labels_3)
+
+
+
+
+
+
 label_to_index = {label: i for i, label in enumerate(all_labels)}
 
 # DataFrame Sankey
@@ -127,22 +156,6 @@ for i, label in enumerate(all_labels):
     outflow = df_sankey[df_sankey["source"] == i]["value"].sum()
     total = max(inflow, outflow)
     node_values[i] = total
-
-
-
-# Mettre target au début de la liste
-target_index = [i for i, label in enumerate(all_labels) if label == event]
-if target_index:
-    target_index = target_index[0]  # Prendre le premier index trouvé
-else:
-    print("Warning: 'UNDO' not found in all_labels")
-    target_index = None
-
-if target_index is not None:
-    # Extraire "UNDO" et le placer en premier
-    all_labels = ["UNDO"] + [label for i, label in enumerate(all_labels) if i != target_index]
-
-
     
 # Labels avec comptage
 counted_label = [f"{all_labels[i]} ({node_values.get(i, 0)})" for i in range(len(all_labels))]
