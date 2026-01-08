@@ -8,3 +8,4 @@ scikit-learn
 seaborn
 nbformat
 ydata_profiling
+selenium
