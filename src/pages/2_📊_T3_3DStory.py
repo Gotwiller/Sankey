@@ -16,7 +16,19 @@ st.set_page_config(
     layout="wide",
     page_title="T3 3DStory",
     page_icon="📊"
-) 
+)
+
+# CSS pour masquer totalement la sidebar
+st.markdown(
+    """
+    <style>
+        [data-testid="stSidebar"] {
+            display: none !important;
+        }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
 
 df = pd.read_csv(project_path + "/data/3DStory/final_dataset.csv")
 colL, colR = st.columns(2)

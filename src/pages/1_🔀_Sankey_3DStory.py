@@ -17,6 +17,18 @@ st.set_page_config(
     page_icon="🔀"
     )
 
+# CSS pour masquer totalement la sidebar
+st.markdown(
+    """
+    <style>
+        [data-testid="stSidebar"] {
+            display: none !important;
+        }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
 #page = st.radio(
 #    "Navigation :",
 #    ["Sankey Tool", "Dashboard"],

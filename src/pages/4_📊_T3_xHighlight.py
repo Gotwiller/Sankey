@@ -19,6 +19,18 @@ st.set_page_config(
     page_icon="📊"
     )
 
+# CSS pour masquer totalement la sidebar
+st.markdown(
+    """
+    <style>
+        [data-testid="stSidebar"] {
+            display: none !important;
+        }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
 ####### Sélection du dataset ########
 df = pd.read_csv(project_path + "/data/xH/final_dataset.csv")
 # Conversion des timestamps en objets `date`
