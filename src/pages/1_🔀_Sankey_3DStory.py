@@ -64,11 +64,11 @@ if show_params:
         d_re, d_e = date(last_date.year,last_date.month,last_date.day), date(last_date.year,last_date.month,last_date.day)
 
         # Date Range
-        st.session_state.date_range= col11.date_input("Select a Daterange", value=(d_s,d_e), min_value=d_rs, max_value=d_re, format="MM.DD.YYYY")
+        st.session_state.date_range= col11.date_input("Daterange", value=(d_s,d_e), min_value=d_rs, max_value=d_re, format="MM.DD.YYYY")
         # Select label
-        st.session_state.selected_label = col12.selectbox("Choose a command to track", options=dropdown_options, index=43)
+        st.session_state.selected_label = col12.selectbox("Command to track", options=dropdown_options, index=43)
         # Graph direction
-        direction_option= col13.radio("Command Position", options=["Start", "End"], index=0, key="sankey_direction")
+        direction_option= col13.radio("Target Position", options=["Start", "End"], index=0, key="sankey_direction")
         st.session_state.direction = direction_mapping[direction_option]
         # Flows details
         st.session_state.flow_details = col14.checkbox("Flows details", value=False)
