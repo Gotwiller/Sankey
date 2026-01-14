@@ -35,7 +35,7 @@ dropdown_options.sort()
 ###Initialisation des paramètres
 
 
-col1, col2 = st.columns([3,2])
+col1, col2 = st.columns([4,2])
 
 with col1:
     col01, col02 = st.columns([2,2], vertical_alignment="center")
@@ -66,7 +66,7 @@ if show_params:
         # Date Range
         st.session_state.date_range= col11.date_input("Daterange", value=(d_s,d_e), min_value=d_rs, max_value=d_re, format="MM.DD.YYYY")
         # Select label
-        st.session_state.selected_label = col12.selectbox("Command to track", options=dropdown_options, index=43)
+        st.session_state.selected_label = col12.selectbox("Command to target", options=dropdown_options, index=43)
         # Graph direction
         direction_option= col13.radio("Target Position", options=["Start", "End"], index=0, key="sankey_direction")
         st.session_state.direction = direction_mapping[direction_option]
