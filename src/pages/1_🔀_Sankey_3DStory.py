@@ -17,13 +17,20 @@ st.set_page_config(
     page_icon="🔀"
     )
 
-# CSS pour masquer totalement la sidebar
+# CSS pour masquer totalement la sidebar et réduire l'espace en haut
 st.markdown(
     """
     <style>
         [data-testid="stSidebar"] {
             display: none !important;
         }
+        /* Réduire l'espace en haut */
+        .block-container {
+                    padding-top: 3rem;
+                    padding-bottom: 0rem;
+                    padding-left: 5rem;
+                    padding-right: 5rem;
+                }
     </style>
     """,
     unsafe_allow_html=True,
