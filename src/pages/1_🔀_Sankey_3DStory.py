@@ -95,4 +95,4 @@ else:
         
     else: 
         st.session_state.sankey_fig = sankey_fig   
-        st.plotly_chart(st.session_state.sankey_fig, use_container_width=True)
+        st.plotly_chart(st.session_state.sankey_fig, width='stretch')

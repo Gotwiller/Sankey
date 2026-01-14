@@ -23,7 +23,7 @@ colL, colR = st.columns(2)
 ######################################## Colonne gauche
 with colL:
     checkbox=0
-    st.plotly_chart(mf.matrix_activity(df, checkbox), use_container_width=True)
+    st.plotly_chart(mf.matrix_activity(df, checkbox), width='stretch')
     checkbox = st.checkbox("Display unique users insted of number of events")
 
 ######################################## Colonne droite
