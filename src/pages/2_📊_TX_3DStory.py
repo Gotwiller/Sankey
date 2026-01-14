@@ -14,7 +14,7 @@ project_path = os.getenv("PROJECT_PATH")
 
 st.set_page_config(
     layout="wide",
-    page_title="T3 3DStory",
+    page_title="TX 3DStory",
     page_icon="📊"
 )
 
@@ -29,8 +29,6 @@ st.markdown(
         .block-container {
                     padding-top: 3rem;
                     padding-bottom: 0rem;
-                    padding-left: 5rem;
-                    padding-right: 5rem;
                 }
     </style>
     """,
