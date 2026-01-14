@@ -66,8 +66,6 @@ if st.session_state.selected_fd is not None:
     d_s, d_e = fds_to_dates(st.session_state.selected_fd)
     st.session_state.date_range = (d_s, d_e)
 
-print(st.session_state.date_range)
-
 # Filtre de date
 new_date_range= parL.date_input("Select a Daterange", value=(d_s,d_e), min_value=d_rs, max_value=d_re, format="YYYY.MM.DD")
 st.session_state.date_range = new_date_range

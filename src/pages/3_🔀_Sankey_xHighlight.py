@@ -49,7 +49,7 @@ dropdown_options.sort()
 col1, col2 = st.columns([4,2])
 
 with col1:
-    col01, col02 = st.columns([3,2], vertical_alignment="center")
+    col01, col02 = st.columns([4,2], vertical_alignment="center")
     with col01:
         st.header("Interactive Sankey Tool")
         #Mapping des options
