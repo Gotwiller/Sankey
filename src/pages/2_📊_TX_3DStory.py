@@ -6,7 +6,7 @@ from scripts.activity import matrix_function as mf
 from scripts.activity.stickiness import stickiness_average
 import os
 from dotenv import load_dotenv
-
+from scripts.fds_manager import get_fds_list, fds_to_dates
 
 # Gestion de la variable d'environnement nécessaire à bash pour executer le code
 load_dotenv()
@@ -36,45 +36,105 @@ st.markdown(
 )
 
 df = pd.read_csv(project_path + "/data/3DStory/final_dataset.csv")
-colL, colR = st.columns(2)
-######################################## Colonne gauche
-with colL:
-    checkbox=0
-    st.plotly_chart(mf.matrix_activity(df, checkbox), width='stretch')
-    checkbox = st.checkbox("Display unique users insted of number of events")
+# Conversion des timestamps en objets `date`
+first_date = datetime.fromtimestamp(df['timestamp'].min() / 1000).date()
+last_date = datetime.fromtimestamp(df['timestamp'].max() / 1000).date()
 
-######################################## Colonne droite
-with colR:
-    colRL, colRR = st.columns(2)
-    
-    ## Définition de la date référence 
-    last_timestamp = df['timestamp'].max()
-    last_date = datetime.fromtimestamp(last_timestamp/1000) 
 
-    ##Repères de timestamp
-    timestamp_90j = int((last_date - timedelta(days=90)).timestamp() * 1000)
-    timestamp_180j = int((last_date - timedelta(days=180)).timestamp() * 1000)
+########### Titre ###########
+st.header("Advanced Metrics")
+
+########### Filtres ##########
+parL, parR = st.columns(2)
+
+# Affectation des valeurs daterange
+d_s, d_rs = first_date, first_date
+d_e, d_re = last_date, last_date
+
+#Init des variables de session
+if 'date_range' not in st.session_state:
+    st.session_state.date_range = (last_date - timedelta(days=30), last_date)
+if 'selected_fd' not in st.session_state:
+    st.session_state.selected_fd = None
+
+# Filtre de FD
+new_selected_fd = parR.selectbox("Select an FD", options=get_fds_list(), index=None)
+st.session_state.selected_fd = new_selected_fd
+
+if st.session_state.selected_fd is not None:
+    d_s, d_e = fds_to_dates(st.session_state.selected_fd)
+    st.session_state.date_range = (d_s, d_e)
+
+# Filtre de date
+new_date_range= parL.date_input("Select a Daterange", value=(d_s,d_e), min_value=d_rs, max_value=d_re, format="YYYY.MM.DD")
+st.session_state.date_range = new_date_range
+
+# Ajustement si même jour sélectionné
+if d_s == d_e:
+    d_e += timedelta(days=1)
+
+##Gestion des erreurs et affichage des métriques
+if (len(st.session_state.date_range) != 2):
+    st.warning("⚠️ The date range is invalid. Please select a valid period.")
+
+else:
+    #with colL:
+    #    checkbox=0
+    #    st.plotly_chart(mf.matrix_activity(df, checkbox), width='stretch')
+    #    checkbox = st.checkbox("Display unique users insted of number of events")
+
+    col1, col2, col3, col4 = st.columns(4)
+
+    ## Periode actuelle
+    datetime_start = datetime.combine(st.session_state.date_range[0], datetime.min.time())
+    datetime_end = datetime.combine(st.session_state.date_range[1], datetime.min.time())
+    t_period_end = int(datetime_end.timestamp() * 1000)
+    t_period_start = int(datetime_start.timestamp() * 1000)
+    duree_periode = t_period_end - t_period_start
+    df_actuel = df[(df['timestamp'] >= t_period_start) & (df['timestamp'] <= t_period_end)]
+
+    ## Periode précédente
+    t_min_df = df['timestamp'].min()
+    t_previous_period_start = t_period_start - duree_periode
+    t_previous_period_start_effective = max(t_previous_period_start, t_min_df)
+    duree_last_period = t_period_start - t_previous_period_start_effective
+    one_week = 7 * 24 * 60 * 60 * 1000
+    df_precedent = df[(df['timestamp'] >= t_previous_period_start_effective) & (df['timestamp'] < t_period_start)]
 
     ## Métrique events
-    nb_events_90j = len(df[df['timestamp'] >= timestamp_90j])
-    nb_events_90j_precedents = len(df[(df['timestamp'] >= timestamp_180j) & (df['timestamp'] < timestamp_90j)])
+    nb_events_jour = round(len(df_actuel) / (duree_periode / (1000 * 60 * 60 * 24)))
+    nb_events_jour_last_period = round(len(df_precedent) / (duree_last_period / (1000 * 60 * 60 * 24)))
+    trend_events = round(nb_events_jour / nb_events_jour_last_period * 100 - 100, 1) if duree_last_period > one_week else None  #####  MODIFIER VALEUR one_week
+
+    ## Tendance calculée ?
+    if duree_last_period == duree_periode:
+        tc = True
+    else: 
+        tc = False
 
     ## Métrique users
-    nb_users_90j = df[df['timestamp'] >= timestamp_90j]['user.hash'].nunique()
-    nb_users_90j_precedents = df[(df['timestamp'] >= timestamp_180j) & (df['timestamp'] < timestamp_90j)]['user.hash'].nunique()
+    nb_users = df_actuel['user.hash'].nunique()
+    nb_users_last_period = df_precedent['user.hash'].nunique()
+    ##Normalisation
+    trend_users = round((nb_users/duree_periode) / (nb_users_last_period/duree_last_period) * 100 - 100, 1) if duree_last_period > one_week else None  #####  MODIFIER VALEUR one_week
 
-    ## Métrique experience
-    #nb_experience = df["expID"].nunique()
+
 
     ## Métrique stickiness
-    stickiness_3M = stickiness_average(df, periods=3, period_days=30)
-    stickiness_3M_precedents = stickiness_average(df[(df['timestamp'] < timestamp_90j)], periods=3, period_days=30)
-    ######################################## Colonne droite gauche   
-    with colRL:    
-         st.metric(label="Total Tracked User Actions - Last 90 days", value=f"{nb_events_90j}", delta= f"{round(nb_events_90j / nb_events_90j_precedents * 100 - 100, 1)}% compared to previous 90 days", border = True)
-    #    st.metric(label="Experience per user", value=f"{round(nb_experience / nb_users_90j, 1)}", delta="No data from previous period - Cause : New tracker" , border = True)
-    ######################################## Colonne droite droite
-    with colRR:
-        st.metric(label="Total Unique Users - Last 90 days", value=f"{nb_users_90j}", delta=f"{round((nb_users_90j - nb_users_90j_precedents) / nb_users_90j_precedents * 100, 1) if nb_users_90j_precedents > 0 else 'N/A'}% compared to previous 90 days", border = True)
-        st.metric(label="Stickiness - Last 3 Months (excluding Weekends)", value = f"{stickiness_3M}%", delta=f"{round(stickiness_3M / stickiness_3M_precedents * 100 - 100, 1)}% compared to previous 3 months", border= True)
-########################################################################### Page Sankey ########################################################################### 
+    stickiness_period = stickiness_average(df, t_start=t_period_start, t_end=t_period_end)
+    ##stickiness_last_period = stickiness_average(df, t_start=t_previous_period_start_effective, t_end=t_period_start)
+    ##trend_stickiness = round(stickiness_period / stickiness_last_period * 100 - 100, 1) if duree_last_period > one_week else None  #####  MODIFIER VALEUR one_week
+    
+
+    ######################################## Disposition
+    with col1:    
+        st.metric(label="Tracked User Actions/Day", value=f"{nb_events_jour}", delta= f"{trend_events}% compared to previous period" if trend_events is not None else "No data from previous period", border = True)
+    with col2:
+        st.metric(label="Total Unique Users", value=f"{nb_users}", delta=f"{trend_users}% compared to previous period" if trend_users is not None else "No data from previous period", border = True)
+    with col3:    
+        st.metric(label="Stickiness", value = f"{stickiness_period}", delta=f"{"à implémenter"}% compared to previous period", border= True)
+        with st.expander("See Stickiness Description", expanded=False):
+            st.write(
+                "**Stickiness** is the ratio **WAU/MAU** (Weekly Active Users / Monthly Active Users). "
+                "The result is the % of monthly active users also active each week."            )
+        

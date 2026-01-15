@@ -144,15 +144,13 @@ else:
     ##trend_stickiness = round(stickiness_period / stickiness_last_period * 100 - 100, 1) if duree_last_period > one_week else None  #####  MODIFIER VALEUR one_week
     
 
-    ######################################## Colonne droite gauche   
+    ######################################## Disposition
     with col1:    
         st.metric(label="Tracked User Actions/Day", value=f"{nb_events_jour}", delta= f"{trend_events}% compared to previous period" if trend_events is not None else "No data from previous period", border = True)
     with col2:
         st.metric(label="Total Unique Users", value=f"{nb_users}", delta=f"{trend_users}% compared to previous period" if trend_users is not None else "No data from previous period", border = True)
     with col3:    
         st.metric(label="Experience per user (Data From September 14th)", value=f"{nb_experience_per_user}", delta= trend_exp_per_user,border = True)
-    ######################################## Colonne droite droite
-
     with col4: 
         st.metric(label="Stickiness", value = f"{stickiness_period}", delta=f"{"à implémenter"}% compared to previous period", border= True)
         with st.expander("See Stickiness Description", expanded=False):
