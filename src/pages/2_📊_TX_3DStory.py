@@ -128,11 +128,11 @@ else:
 
     ######################################## Disposition
     with col1:    
-        st.metric(label="Tracked User Actions/Day", value=f"{nb_events_jour}", delta= f"{trend_events}% compared to previous period" if trend_events is not None else "No data from previous period", border = True)
+        st.metric(label="Tracked User Actions/Day", value=f"{nb_events_jour}", delta= f"{trend_events}% compared to previous period" if tc is True else "Select a smaller date range to have a trend", border = True)
     with col2:
-        st.metric(label="Total Unique Users", value=f"{nb_users}", delta=f"{trend_users}% compared to previous period" if trend_users is not None else "No data from previous period", border = True)
+        st.metric(label="Total Unique Users", value=f"{nb_users}", delta=f"{trend_users}% compared to previous period" if tc is True else "Select a smaller date range to have a trend", border = True)
     with col3:    
-        st.metric(label="Stickiness", value = f"{stickiness_period}", delta=f"{"à implémenter"}% compared to previous period", border= True)
+        st.metric(label="Stickiness", value = f"{stickiness_period}", border= True)
         with st.expander("See Stickiness Description", expanded=False):
             st.write(
                 "**Stickiness** is the ratio **WAU/MAU** (Weekly Active Users / Monthly Active Users). "

@@ -127,16 +127,11 @@ else:
     nb_users = df_user_exp['user.hash'].nunique()
     nb_experience_per_user = round(df_user_exp["expID"].nunique() / nb_users, 1)
     
-    
-    
-    if tc == True:
-        df_user_exp_last_period = df_precedent[df_precedent['timestamp'] >= datetime(2025, 9, 14).timestamp()*1000]
-        nb_experience_per_user_last_period = round(df_user_exp_last_period["expID"].nunique() / nb_users_last_period, 1)
-        trend_exp_per_user = round((nb_experience_per_user / nb_experience_per_user_last_period * 100 - 100), 1) if nb_experience_per_user_last_period != 0 else None
+    if tc == True and t_previous_period_start_effective>=datetime(2025, 9, 14).timestamp()*1000:
+        nb_experience_per_user_last_period = round(df_precedent["expID"].nunique() / nb_users_last_period, 1)
+        trend_exp_per_user = f"{round((nb_experience_per_user / nb_experience_per_user_last_period * 100 - 100), 1)}%"
     else:
-        trend_exp_per_user = "Select a smaller date range to have trend"
-
-
+        trend_exp_per_user = "Select a smaller date range to have a trend"
 
     ## Métrique stickiness
     stickiness_period = stickiness_average(df, t_start=t_period_start, t_end=t_period_end)
@@ -146,13 +141,13 @@ else:
 
     ######################################## Disposition
     with col1:    
-        st.metric(label="Tracked User Actions/Day", value=f"{nb_events_jour}", delta= f"{trend_events}% compared to previous period" if trend_events is not None else "No data from previous period", border = True)
+        st.metric(label="Tracked User Actions/Day", value=f"{nb_events_jour}", delta= f"{trend_events}% compared to previous period" if tc is True else "Select a smaller date range to have a trend", border = True)
     with col2:
-        st.metric(label="Total Unique Users", value=f"{nb_users}", delta=f"{trend_users}% compared to previous period" if trend_users is not None else "No data from previous period", border = True)
+        st.metric(label="Total Unique Users", value=f"{nb_users}", delta=f"{trend_users}% compared to previous period" if tc is True else "Select a smaller date range to have a trend", border = True)
     with col3:    
         st.metric(label="Experience per user (Data From September 14th)", value=f"{nb_experience_per_user}", delta= trend_exp_per_user,border = True)
     with col4: 
-        st.metric(label="Stickiness", value = f"{stickiness_period}", delta=f"{"à implémenter"}% compared to previous period", border= True)
+        st.metric(label="Stickiness", value = f"{stickiness_period}", border= True)
         with st.expander("See Stickiness Description", expanded=False):
             st.write(
                 "**Stickiness** is the ratio **WAU/MAU** (Weekly Active Users / Monthly Active Users). "
