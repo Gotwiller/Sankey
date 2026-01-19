@@ -134,8 +134,8 @@ else:
     trend_users = f"{round((nb_users/duree_periode) / (nb_users_last_period/duree_last_period) * 100 - 100, 1)}% compared to previous {period_fd}" if period_fd_no_trend is None or tc == True else period_fd_no_trend
 
     ## Métrique stickiness
-    stickiness_period = stickiness_average(df, t_start=t_period_start, t_end=t_period_end)
-    ##stickiness_last_period = stickiness_average(df, t_start=t_previous_period_start_effective, t_end=t_period_start)
+    stickiness_period = stickiness_average(df_actuel, t_start=t_period_start, t_end=t_period_end)
+    ##stickiness_last_period = stickiness_average(df_actuel, t_start=t_previous_period_start_effective, t_end=t_period_start)
     ##trend_stickiness = round(stickiness_period / stickiness_last_period * 100 - 100, 1) if duree_last_period > one_week else None  #####  MODIFIER VALEUR one_week
     
 

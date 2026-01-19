@@ -4,6 +4,7 @@ import pandas as pd
 from scripts import sankey_function as sf
 from scripts.activity import matrix_function as mf
 from scripts.activity.stickiness import stickiness_average
+from scripts.activity.activity_time import time_to_publish
 import os
 from dotenv import load_dotenv
 from scripts.fds_manager import get_fds_list, fds_to_dates
@@ -136,12 +137,15 @@ else:
     trend_users = f"{round((nb_users/duree_periode) / (nb_users_last_period/duree_last_period) * 100 - 100, 1)}% compared to previous {period_fd}" if period_fd_no_trend is None or tc == True else period_fd_no_trend
 
     ## Métrique experience
-    if datetime_start < datetime(2025, 9, 14):
-        df_user_exp = df[df['timestamp'] >= datetime(2025, 9, 14).timestamp()*1000]
-    else :
-        df_user_exp = df_actuel
-    nb_users = df_user_exp['user.hash'].nunique()
-    nb_experience_per_user = round(df_user_exp["expID"].nunique() / nb_users, 1)
+    if datetime_end < datetime(2025, 9, 14):
+        nb_experience_per_user = "No data"
+    else:
+        if datetime_start < datetime(2025, 9, 14):
+            df_user_exp = df_actuel[df_actuel['timestamp'] >= datetime(2025, 9, 14).timestamp()*1000]
+        else :
+            df_user_exp = df_actuel
+        nb_users = df_user_exp['user.hash'].nunique()
+        nb_experience_per_user = round(df_user_exp["expID"].nunique() / nb_users, 1)
     
     if tc == True and t_previous_period_start>=datetime(2025, 9, 14).timestamp()*1000:
         nb_experience_per_user_last_period = round(df_precedent["expID"].nunique() / nb_users_last_period, 1)
@@ -150,14 +154,17 @@ else:
         trend_exp_per_user = "Select a smaller date range to have a trend"
 
     ## Métrique stickiness
-    stickiness_period = stickiness_average(df, t_start=t_period_start, t_end=t_period_end)
-    ##stickiness_last_period = stickiness_average(df, t_start=t_previous_period_start_effective, t_end=t_period_start)
+    stickiness_period = stickiness_average(df_actuel, t_start=t_period_start, t_end=t_period_end)
+    ##stickiness_last_period = stickiness_average(df_actuel, t_start=t_previous_period_start_effective, t_end=t_period_start)
     ##trend_stickiness = round(stickiness_period / stickiness_last_period * 100 - 100, 1) if duree_last_period > one_week else None  #####  MODIFIER VALEUR one_week
     
+    ## Time To Publish
+    time_to_publish_value = time_to_publish(df_actuel)
 
     ######################################## Disposition
     with col1:    
         st.metric(label="Tracked User Actions/Day", value=f"{nb_events_jour}", delta= trend_events, border = True)
+        st.metric(label="Time to Publish (Data From September 14th)", value=time_to_publish_value, border = True)
     with col2:
         st.metric(label="Total Unique Users", value=f"{nb_users}", delta=trend_users, border = True)
     with col3:    
