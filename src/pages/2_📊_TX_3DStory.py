@@ -47,27 +47,25 @@ st.header("Advanced Metrics")
 ########### Filtres ##########
 parL, parR = st.columns(2)
 
-# Affectation des valeurs daterange
-d_s, d_rs = first_date, first_date
-d_e, d_re = last_date, last_date
-
 #Init des variables de session
 if 'date_range' not in st.session_state:
-    st.session_state.date_range = (last_date - timedelta(days=30), last_date)
+    st.session_state.date_range = None
 if 'selected_fd' not in st.session_state:
     st.session_state.selected_fd = None
 
 # Filtre de FD
-new_selected_fd = parR.selectbox("Select an FD", options=get_fds_list(), index=None)
-st.session_state.selected_fd = new_selected_fd
+liste_fds = get_fds_list()
+st.session_state.selected_fd = parR.selectbox("Select an FD", options=liste_fds, index=None) ## Stocke la FD dans session_state
 
 if st.session_state.selected_fd is not None:
     d_s, d_e = fds_to_dates(st.session_state.selected_fd)
     st.session_state.date_range = (d_s, d_e)
 
-# Filtre de date
-new_date_range= parL.date_input("Select a Daterange", value=(d_s,d_e), min_value=d_rs, max_value=d_re, format="YYYY.MM.DD")
-st.session_state.date_range = new_date_range
+else:
+    d_s, d_e = last_date - timedelta(days=31), last_date
+    st.session_state.date_range = (d_s, d_e)
+
+st.session_state.date_range = parL.date_input("Select a Daterange", value=st.session_state.date_range, min_value=first_date, max_value=last_date, format="YYYY.MM.DD")
 
 # Ajustement si même jour sélectionné
 if d_s == d_e:
@@ -94,31 +92,46 @@ else:
     df_actuel = df[(df['timestamp'] >= t_period_start) & (df['timestamp'] <= t_period_end)]
 
     ## Periode précédente
-    t_min_df = df['timestamp'].min()
-    t_previous_period_start = t_period_start - duree_periode
-    t_previous_period_start_effective = max(t_previous_period_start, t_min_df)
-    duree_last_period = t_period_start - t_previous_period_start_effective
-    one_week = 7 * 24 * 60 * 60 * 1000
-    df_precedent = df[(df['timestamp'] >= t_previous_period_start_effective) & (df['timestamp'] < t_period_start)]
+     ##### Cas FD sélectionnée
+    if st.session_state.selected_fd is not None and liste_fds[0] != st.session_state.selected_fd:
+        period_fd = "FD"
+        period_fd_no_trend = None
+        selected_fd_previous = liste_fds[liste_fds.index(st.session_state.selected_fd) - 1]
+        previous_period_start, _ = fds_to_dates(selected_fd_previous)
+        previous_period_start = datetime.combine(previous_period_start, datetime.min.time())
+        t_previous_period_start = int(previous_period_start.timestamp() * 1000)
+    
+    ##### Cas période libre
+    else:
+        period_fd = "period"
+        if liste_fds[0] == st.session_state.selected_fd:
+            period_fd_no_trend = "Select another FD - No data from previous FD"
+        else:
+            period_fd_no_trend = "Select a smaller date range to have a trend" 
+        t_min_df = df['timestamp'].min()
+        t_previous_period_start = t_period_start - duree_periode
+        ##### Debut effectif de la période précédente, si periode dépasse les données dispo
+        t_previous_period_start = max(t_previous_period_start, t_min_df)
+       
+    duree_last_period = t_period_start - t_previous_period_start
+    df_precedent = df[(df['timestamp'] >= t_previous_period_start) & (df['timestamp'] < t_period_start)]
 
-    ## Métrique events
-    nb_events_jour = round(len(df_actuel) / (duree_periode / (1000 * 60 * 60 * 24)))
-    nb_events_jour_last_period = round(len(df_precedent) / (duree_last_period / (1000 * 60 * 60 * 24)))
-    trend_events = round(nb_events_jour / nb_events_jour_last_period * 100 - 100, 1) if duree_last_period > one_week else None  #####  MODIFIER VALEUR one_week
-
-    ## Tendance calculée ?
+     ## Tendance calculée ?
     if duree_last_period == duree_periode:
         tc = True
     else: 
         tc = False
 
+    ## Métrique events
+    nb_events_jour = round(len(df_actuel) / (duree_periode / (1000 * 60 * 60 * 24)))
+    nb_events_jour_last_period = round(len(df_precedent) / (duree_last_period / (1000 * 60 * 60 * 24)))
+    trend_events = f"{round(nb_events_jour / nb_events_jour_last_period * 100 - 100, 1)}% compared to previous {period_fd}" if period_fd_no_trend is None or tc == True else period_fd_no_trend
+
     ## Métrique users
     nb_users = df_actuel['user.hash'].nunique()
     nb_users_last_period = df_precedent['user.hash'].nunique()
     ##Normalisation
-    trend_users = round((nb_users/duree_periode) / (nb_users_last_period/duree_last_period) * 100 - 100, 1) if duree_last_period > one_week else None  #####  MODIFIER VALEUR one_week
-
-
+    trend_users = f"{round((nb_users/duree_periode) / (nb_users_last_period/duree_last_period) * 100 - 100, 1)}% compared to previous {period_fd}" if period_fd_no_trend is None or tc == True else period_fd_no_trend
 
     ## Métrique stickiness
     stickiness_period = stickiness_average(df, t_start=t_period_start, t_end=t_period_end)
@@ -128,9 +141,9 @@ else:
 
     ######################################## Disposition
     with col1:    
-        st.metric(label="Tracked User Actions/Day", value=f"{nb_events_jour}", delta= f"{trend_events}% compared to previous period" if tc is True else "Select a smaller date range to have a trend", border = True)
+        st.metric(label="Tracked User Actions/Day", value=f"{nb_events_jour}", delta= trend_events, border = True)
     with col2:
-        st.metric(label="Total Unique Users", value=f"{nb_users}", delta=f"{trend_users}% compared to previous period" if tc is True else "Select a smaller date range to have a trend", border = True)
+        st.metric(label="Total Unique Users", value=f"{nb_users}", delta=trend_users, border = True)
     with col3:    
         st.metric(label="Stickiness", value = f"{stickiness_period}", border= True)
         with st.expander("See Stickiness Description", expanded=False):
