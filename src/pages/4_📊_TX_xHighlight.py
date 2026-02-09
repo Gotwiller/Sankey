@@ -165,11 +165,11 @@ else:
     with col1:    
         st.metric(label="Tracked User Actions/Day", value=f"{nb_events_jour}", delta= trend_events, border = True)
         st.metric(label="Time to Publish (Data From September 14th)", value=time_to_publish_value, border = True)
-    with col2:
-        st.metric(label="Total Unique Users", value=f"{nb_users}", delta=trend_users, border = True)
-    with col3:    
+    #with col2:
+        #st.metric(label="Total Unique Users", value=f"{nb_users}", delta=trend_users, border = True)
+    with col2:    
         st.metric(label="Experience per user (Data From September 14th)", value=f"{nb_experience_per_user}", delta= trend_exp_per_user,border = True)
-    with col4: 
+    with col3: 
         st.metric(label="Stickiness", value = f"{stickiness_period}", border= True)
         with st.expander("See Stickiness Description", expanded=False):
             st.write(
