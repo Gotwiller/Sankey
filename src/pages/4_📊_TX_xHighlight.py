@@ -58,7 +58,7 @@ if 'selected_fd' not in st.session_state:
 # Filtre de FD
 liste_fds = get_fds_list()
 liste_fds.remove("2025xFD01")  
-st.session_state.selected_fd = parR.selectbox("Select an FD", options=liste_fds, index=None) ## Stocke la FD dans session_state
+st.session_state.selected_fd = parR.selectbox("Or select a FD", options=liste_fds, index=None) ## Stocke la FD dans session_state
 
 if st.session_state.selected_fd is not None:
     d_s, d_e = fds_to_dates(st.session_state.selected_fd)
@@ -104,13 +104,13 @@ else:
         previous_period_start = datetime.combine(previous_period_start, datetime.min.time())
         t_previous_period_start = int(previous_period_start.timestamp() * 1000)
     
-    ##### Cas période libre
+    ##### Cas daterange sélectionnée
     else:
-        period_fd = "period"
+        period_fd = "daterange"
         if liste_fds[0] == st.session_state.selected_fd:
             period_fd_no_trend = "Select another FD - No data from previous FD"
         else:
-            period_fd_no_trend = "Select a smaller date range to have a trend" 
+            period_fd_no_trend = "Select a smaller daterange to have a trend" 
         t_min_df = df['timestamp'].min()
         t_previous_period_start = t_period_start - duree_periode
         ##### Debut effectif de la période précédente, si periode dépasse les données dispo
@@ -120,7 +120,8 @@ else:
     df_precedent = df[(df['timestamp'] >= t_previous_period_start) & (df['timestamp'] < t_period_start)]
 
     ## Tendance calculée ?
-    if duree_last_period == duree_periode:
+    one_month = 1000 * 60 * 60 * 24 * 30
+    if duree_last_period == duree_periode and df['timestamp'].max() - t_period_end <= one_month:        
         tc = True
     else: 
         tc = False
