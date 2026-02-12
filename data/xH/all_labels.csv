@@ -52,7 +52,6 @@ ApplyNewMaterialToolbar
 CaptureInNeutrals
 StopGuidedTour
 TexteSizeButtonToolbar
-publish.video
 AutoCreateCallout
 CreateDressup2DImage
 ExplodeCylindricalGUI
@@ -70,10 +69,8 @@ PartListEditMode
 Copy
 2DTextChangeAlignementRight
 InsertProduct
-publish.gltf
 ShowAllToolbar
 IsolateToolbar
-publish.dsxm
 Redo
 SaveAs
 2DTextChangeAlignementJustified
@@ -81,7 +78,6 @@ CircularArrowActionBar
 ArrowOrientationToolbar
 HotspotActionBar
 2DTextChangeFont
-publish.raytracingimage
 InvertVisibilityToolbar
 FontButtonToolbar
 SelectSimilarInstanceActionBar

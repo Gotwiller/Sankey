@@ -14,7 +14,9 @@ def time_to_publish(df):
             exp_data = df[df['expID'] == exp_id]
 
             # Trouver le timestamp du premier "publish"
-            publish_event = exp_data[exp_data['label'] == 'publish.video']
+            publish_labels = ['PublishVideo', 'PublishDSXM', 'PublishRaytracingImage', 'PublishGLTF', "PublishVecto", "PublishRasterImage"]
+            publish_event = exp_data[exp_data['label'].isin(publish_labels)]
+
             if not publish_event.empty:
                 publish_time = publish_event.iloc[0]['timestamp']
 
