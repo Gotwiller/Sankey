@@ -2,7 +2,6 @@ from datetime import date, timedelta
 import pandas as pd
 import os
 from dotenv import load_dotenv
-from scripts.fds_manager import get_fds_list, fds_to_dates
 
 load_dotenv()
 project_path = os.getenv("PROJECT_PATH")
