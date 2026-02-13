@@ -5,7 +5,7 @@ def time_to_publish(df):
     df = df[df["timestamp"] > datetime(2025, 9, 14).timestamp() * 1000]
 
     if df.empty:
-        return "No data"
+        return 0
     
     else:
         results = []
@@ -36,7 +36,7 @@ def time_to_publish(df):
         results_df = pd.DataFrame(results)
         # 4. Retourner un DataFrame avec les résultats
         ttp_mean = round(results_df["time_to_publish_days"].mean(), 2)
-        return f"{ttp_mean} hours"
+        return ttp_mean
 
 """TESTING THE FUNCTION
 df = pd.read_csv("data/xH/final_dataset.csv")

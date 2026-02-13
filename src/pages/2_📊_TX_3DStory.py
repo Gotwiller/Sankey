@@ -58,7 +58,7 @@ liste_fds = get_fds_list()
 st.session_state.selected_fd = parR.selectbox("Or select a FD", options=liste_fds, index=None) ## Stocke la FD dans session_state
 
 if st.session_state.selected_fd is not None:
-    d_s, d_e = fds_to_dates(st.session_state.selected_fd)
+    d_s, d_e = fds_to_dates(st.session_state.selected_fd, "3DStory")
     st.session_state.date_range = (d_s, d_e)
 
 else:
@@ -97,7 +97,7 @@ else:
         period_fd = "FD"
         period_fd_no_trend = None
         selected_fd_previous = liste_fds[liste_fds.index(st.session_state.selected_fd) - 1]
-        previous_period_start, _ = fds_to_dates(selected_fd_previous)
+        previous_period_start, _ = fds_to_dates(selected_fd_previous, "3DStory")
         previous_period_start = datetime.combine(previous_period_start, datetime.min.time())
         t_previous_period_start = int(previous_period_start.timestamp() * 1000)
     

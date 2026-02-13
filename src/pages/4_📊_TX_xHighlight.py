@@ -61,7 +61,7 @@ liste_fds.remove("2025xFD01")
 st.session_state.selected_fd = parR.selectbox("Or select a FD", options=liste_fds, index=None) ## Stocke la FD dans session_state
 
 if st.session_state.selected_fd is not None:
-    d_s, d_e = fds_to_dates(st.session_state.selected_fd)
+    d_s, d_e = fds_to_dates(st.session_state.selected_fd, "xHighlight")
     st.session_state.date_range = (d_s, d_e)
 
 else:
@@ -100,17 +100,24 @@ else:
         period_fd = "FD"
         period_fd_no_trend = None
         selected_fd_previous = liste_fds[liste_fds.index(st.session_state.selected_fd) - 1]
-        previous_period_start, _ = fds_to_dates(selected_fd_previous)
+        previous_period_start, _ = fds_to_dates(selected_fd_previous, "xHighlight")
         previous_period_start = datetime.combine(previous_period_start, datetime.min.time())
         t_previous_period_start = int(previous_period_start.timestamp() * 1000)
+        ## Variable pour les visus utilisant l'exp ID, dispo depuis le 13 Septembre
+        if st.session_state.selected_fd in [liste_fds[1], liste_fds[2]]:
+            period_fd_no_trend_exp_id = "Select another FD - No data from previous FD"
+        else:
+            period_fd_no_trend_exp_id = None
     
     ##### Cas daterange sélectionnée
     else:
         period_fd = "daterange"
         if liste_fds[0] == st.session_state.selected_fd:
             period_fd_no_trend = "Select another FD - No data from previous FD"
+            period_fd_no_trend_exp_id = period_fd_no_trend
         else:
             period_fd_no_trend = "Select a smaller daterange to have a trend" 
+            period_fd_no_trend_exp_id = period_fd_no_trend
         t_min_df = df['timestamp'].min()
         t_previous_period_start = t_period_start - duree_periode
         ##### Debut effectif de la période précédente, si periode dépasse les données dispo
@@ -135,24 +142,24 @@ else:
     nb_users = df_actuel['user.hash'].nunique()
     nb_users_last_period = df_precedent['user.hash'].nunique()
     ##Normalisation
-    trend_users = f"{round((nb_users/duree_periode) / (nb_users_last_period/duree_last_period) * 100 - 100, 1)}% compared to previous {period_fd}" if period_fd_no_trend is None or tc == True else period_fd_no_trend
+    #trend_users = f"{round((nb_users/duree_periode) / (nb_users_last_period/duree_last_period) * 100 - 100, 1)}% compared to previous {period_fd}" if period_fd_no_trend is None or tc == True else period_fd_no_trend
 
     ## Métrique experience
-    if datetime_end < datetime(2025, 9, 14):
+    if datetime_end < datetime(2025, 9, 13):
         nb_experience_per_user = "No data"
     else:
-        if datetime_start < datetime(2025, 9, 14):
-            df_user_exp = df_actuel[df_actuel['timestamp'] >= datetime(2025, 9, 14).timestamp()*1000]
+        if datetime_start < datetime(2025, 9, 13):
+            df_user_exp = df_actuel[df_actuel['timestamp'] >= datetime(2025, 9, 13).timestamp()*1000]
         else :
             df_user_exp = df_actuel
         nb_users = df_user_exp['user.hash'].nunique()
         nb_experience_per_user = round(df_user_exp["expID"].nunique() / nb_users, 1)
     
-    if tc == True and t_previous_period_start>=datetime(2025, 9, 14).timestamp()*1000:
+    if (period_fd_no_trend_exp_id is None or tc == True) and t_previous_period_start>=datetime(2025, 9, 13).timestamp()*1000:
         nb_experience_per_user_last_period = round(df_precedent["expID"].nunique() / nb_users_last_period, 1)
-        trend_exp_per_user = f"{round((nb_experience_per_user / nb_experience_per_user_last_period * 100 - 100), 1)}%"
+        trend_exp_per_user = f"{round((nb_experience_per_user / nb_experience_per_user_last_period * 100 - 100), 1)}% compared to previous {period_fd}"
     else:
-        trend_exp_per_user = "Select a smaller date range to have a trend"
+        trend_exp_per_user = period_fd_no_trend_exp_id
 
     ## Métrique stickiness
     stickiness_period = stickiness_average(df_actuel, t_start=t_period_start, t_end=t_period_end)
@@ -160,7 +167,13 @@ else:
     ##trend_stickiness = round(stickiness_period / stickiness_last_period * 100 - 100, 1) if duree_last_period > one_week else None  #####  MODIFIER VALEUR one_week
     
     ## Time To Publish
-    time_to_publish_value = time_to_publish(df_actuel)
+    time_to_publish_period = time_to_publish(df_actuel)
+    if (period_fd_no_trend_exp_id is None or tc == True) and t_previous_period_start>=int(datetime(2025, 9, 13).timestamp()*1000):
+        time_to_publish_last_period = time_to_publish(df_precedent)
+        trend_time_to_publish = f"{round(((time_to_publish_period-time_to_publish_last_period) / time_to_publish_last_period) * 100, 1)}% compared to previous {period_fd}"
+    else:
+        trend_time_to_publish = period_fd_no_trend_exp_id
+    time_to_publish_value = f"{time_to_publish_period} hours" if time_to_publish_period != 0 else "No data"
 
     ######################################## Disposition
     with col1: 
@@ -170,11 +183,11 @@ else:
                 "**Stickiness** is the ratio **WAU/MAU** (Weekly Active Users / Monthly Active Users). "
                 "The result is the % of monthly active users also active each week."            )
     with col2:
-        st.metric(label="Time to Publish (Data From September 14th)", value=time_to_publish_value, border = True)
+        st.metric(label="Time to Publish (Data From September 13th)", value=time_to_publish_value, delta=trend_time_to_publish, border = True)
     #with col2:
         #st.metric(label="Total Unique Users", value=f"{nb_users}", delta=trend_users, border = True)
     with col3:    
-        st.metric(label="Experience per user (Data From September 14th)", value=f"{nb_experience_per_user}", delta= trend_exp_per_user,border = True)
+        st.metric(label="Experience per user (Data From September 13th)", value=f"{nb_experience_per_user}", delta= trend_exp_per_user,border = True)
     with col4:    
         st.metric(label="Tracked User Actions/Day", value=f"{nb_events_jour}", delta= trend_events, border = True)
 
