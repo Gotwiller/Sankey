@@ -1,7 +1,7 @@
 from datetime import datetime
 import pandas as pd
 
-def time_to_publish(df):
+def time_to_publish(df, type_of_publish="all"):
     df = df[df["timestamp"] > datetime(2025, 9, 14).timestamp() * 1000]
 
     if df.empty:
@@ -14,7 +14,21 @@ def time_to_publish(df):
             exp_data = df[df['expID'] == exp_id]
 
             # Trouver le timestamp du premier "publish"
-            publish_labels = ['PublishVideo', 'PublishDSXM', 'PublishRaytracingImage', 'PublishGLTF', "PublishVecto", "PublishRasterImage"]
+            if type_of_publish == "all":
+                publish_labels = ['PublishVideo', 'PublishDSXM', 'PublishRaytracingImage', 'PublishGLTF', "PublishVecto", "PublishRasterImage"]
+            elif type_of_publish == "video":
+                publish_labels = ['PublishVideo']
+            elif type_of_publish == "dsxm":
+                publish_labels = ['PublishDSXM']
+            elif type_of_publish == "vecto":
+                publish_labels = ['PublishVecto']
+            elif type_of_publish == "raster":
+                publish_labels = ['PublishRasterImage']
+            elif type_of_publish == "raytracing":
+                publish_labels = ['PublishRaytracingImage']
+            elif type_of_publish == "gltf":
+                publish_labels = ['PublishGLTF']
+
             publish_event = exp_data[exp_data['label'].isin(publish_labels)]
 
             if not publish_event.empty:
