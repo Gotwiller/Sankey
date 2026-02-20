@@ -87,8 +87,8 @@ def sankey (df, sankey_direction=1 , target="CaptureScene", nb_flux_1=6, nb_flux
             flow_others = total_flow - flows
             
             labels_p1 = [inner_tuple[1] for inner_tuple, value in transition_counts_p1]
-            
-            if "Others" not in labels_p1 and drop_others == False:
+
+            if flow_others > 0 and drop_others == False:
                 transition_counts_p1.append((( event,"Others"), flow_others))    
 
             ## N+2
@@ -183,7 +183,7 @@ def sankey (df, sankey_direction=1 , target="CaptureScene", nb_flux_1=6, nb_flux
             flow_others = total_flow - flows
 
             labels_n1 = [inner_tuple[0] for inner_tuple, value in transition_counts_n1]
-            if "Others" not in labels_n1 and drop_others == False:
+            if flow_others > 0 and drop_others == False:
                 transition_counts_n1.append((( "Others", event), flow_others))    
                 labels_n1.append("Others")
             
@@ -227,6 +227,23 @@ def sankey (df, sankey_direction=1 , target="CaptureScene", nb_flux_1=6, nb_flux
             for label in transition
             if not (len(label) == 64 and label.isalnum())
         })
+
+        def order_key(label):
+            if label == target:
+                return 0
+            elif "Others" in label:
+                return 1
+            elif "_1" in label:
+                return 2
+            elif "_2" in label:
+                return 3
+            elif "_3" in label:
+                return 4
+            else:
+                return 5
+
+        all_labels = sorted(all_labels, key=order_key)
+
         label_to_index = {label: i for i, label in enumerate(all_labels)}
 
         df_sankey = pd.DataFrame({
@@ -243,26 +260,7 @@ def sankey (df, sankey_direction=1 , target="CaptureScene", nb_flux_1=6, nb_flux
             total = max(inflow, outflow)
             node_values[i] = total
 
-        # ‼️ Besoin de trier les labels pour avoir le bon ordre dans counted_label
         counted_label = [f"{all_labels[i]} ({node_values.get(i, 0)})" for i in range(len(all_labels))]
-        #sorted_data = sorted(counted_label, key=lambda s: int(s.split('(')[1].rstrip(')')), reverse=True)
-
-        def tri_key(element):
-            # 1. Détermine le groupe (0=pas de suffixe, 1=_1, 2=_2, 3=_3)
-            if '_1' in element:
-                groupe = 1
-            elif '_2' in element:
-                groupe = 2
-            elif '_3' in element:
-                groupe = 3
-            else:
-                groupe = 0  # Pas de suffixe
-
-            # 2. Extrait y (valeur entre parenthèses)
-            y = int(element.split('(')[1].split(')')[0])
-
-            return (groupe, -y)  # -y pour tri décroissant
-
         # TRIER les flux en desc
         #sorted_data = sorted(counted_label, key=tri_key)
 
@@ -282,63 +280,63 @@ def sankey (df, sankey_direction=1 , target="CaptureScene", nb_flux_1=6, nb_flux
         y_positions = [None] * len(counted_label)
         
         y_start = 0.01
-        has_others = "Others" in all_labels
-        if has_others:
-            y_step_1 = (1 - 0.05) / (nb_noeuds_1 + 1)  # +1 pour "Others"
-            y_step_2 = (1 - 0.05) / (nb_noeuds_2 + 1)
-            y_step_3 = (1 - 0.05) / (nb_noeuds_3 + 1)
-        else:
-            y_step_1 = (1 - 0.05) / nb_noeuds_1
-            y_step_2 = (1 - 0.05) / nb_noeuds_2
-            y_step_3 = (1 - 0.05) / nb_noeuds_3
+        y_step_1 = (1 - 0.05) / (nb_noeuds_1-1)
+        y_step_2 = (1 - 0.05) / (nb_noeuds_2-1)
+        y_step_3 = (1 - 0.05) / (nb_noeuds_3-1)
 
         y_current_1, y_current_2, y_current_3 = y_start, y_start, y_start
 
-        has_others = any("Others" in l for l in counted_label)
-
         if sankey_direction==1 :
             for i, label in enumerate(counted_label):
-                if "Others" in label :
-                    x_positions[i] = 0.3 
-                    y_positions[i] = 0.01 
-                elif "_1" in label:
-                    x_positions[i] = 0.3
-                    y_current_1 += y_step_1
-                    y_positions[i] = y_current_1
-                elif "_2" in label:
-                    x_positions[i] = 0.6
-                    y_current_2 += y_step_2
-                    y_positions[i] = y_current_2
-                elif "_3" in label:
-                    x_positions[i] = 0.98
-                    y_current_3 += y_step_3
-                    y_positions[i] = y_current_3
-                else :
+                clean_label = label.split(" (")[0]      
+                if i == 0: 
                     x_positions[i] = 0.01
                     y_positions[i] = 0.5
+
+                elif "_1" in clean_label:
+                    x_positions[i] = 0.3
+                    y_positions[i] = y_current_1
+                    y_current_1 += y_step_1
+
+                elif "_2" in clean_label:
+                    x_positions[i] = 0.6
+                    y_positions[i] = y_current_2
+                    y_current_2 += y_step_2
+
+                elif "_3" in clean_label:
+                    x_positions[i] = 0.98
+                    y_positions[i] = y_current_3
+                    y_current_3 += y_step_3
+
+                elif "Others" in clean_label:
+                    x_positions[i] = 0.15
+                    y_positions[i] = 0.01
+
             
             link_colors = [node_colors[tgt] for tgt in df_sankey["target"]]
 
         else : 
             for i, label in enumerate(counted_label):
-                if "Others" in label :
-                    x_positions[i] = 0.9 
-                    y_positions[i] = 0.05
-                elif "_1" in label:
+                clean_label = label.split(" (")[0]      
+                if i == 0:
+                    x_positions[i] = 0.99
+                    y_positions[i] = 0.5
+                elif "_1" in clean_label:
                     x_positions[i] = 0.7
                     y_positions[i] = y_current_1
                     y_current_1 += y_step_1
-                elif "_2" in label:
+                elif "_2" in clean_label:
                     x_positions[i] = 0.4
                     y_positions[i] = y_current_2
                     y_current_2 += y_step_2
-                elif "_3" in label:
+                elif "_3" in clean_label:
                     x_positions[i] = 0.02
                     y_positions[i] = y_current_3
                     y_current_3 += y_step_3
-                else :
-                    x_positions[i] = 0.99
-                    y_positions[i] = 0.5
+                elif "Others" in clean_label :
+                    x_positions[i] = 0.9 
+                    y_positions[i] = 0.05
+                
 
                 link_colors = [node_colors[src] for src in df_sankey["source"]]
 
