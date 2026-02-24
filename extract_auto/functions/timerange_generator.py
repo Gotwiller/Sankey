@@ -47,10 +47,10 @@ def format_filename_from_range(range_str):
     end = datetime.strptime(end_str, "%Y-%m-%dT%H:%M:%S.%fZ")
 
     # Formater pour le nom de fichier (sans caractères interdits)
-    start_formatted = start.strftime("%Y-%m-%dT%H-%M")
-    end_formatted = end.strftime("%Y-%m-%dT%H-%M")
+    start_formatted = start.strftime("%Y-%m-%d")
+    end_formatted = end.strftime("%Y-%m-%d")
 
     # Construire le nom de fichier (sans 'from:', 'to:', ' ou :)
-    filename = f"Data_{start_formatted}__{end_formatted}.csv"
+    filename = f"Data_{start_formatted}_{end_formatted}.csv"
     return filename
 
