@@ -15,7 +15,7 @@ def merge_csv(app, data_clean_path):
     merged_dataset = pd.concat([dataset_all, dataset_to_add], ignore_index=True)
 
     if len(dataset_all) <= len(merged_dataset):
-        merged_dataset.to_csv(os.path.join(project_path, "data", app, "final_dataset_test.csv"), index=False)
+        merged_dataset.to_csv(os.path.join(project_path, "data", app, "final_dataset.csv"), index=False)
         print(f"Le dataset a été mis à jour avec {len(merged_dataset) - len(dataset_all)} nouvelles lignes.")
 
     else:
