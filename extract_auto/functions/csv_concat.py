@@ -9,6 +9,12 @@ def csv_concat(app, liste_fichiers):
     load_dotenv()
     project_path = os.getenv("PROJECT_PATH")
     download_dir = os.path.join(project_path, "extract_auto", "Downloads", app)
+    
+    if liste_fichiers == []:
+        raise ValueError("La liste des fichiers est vide. Veuillez vérifier les dates et les données disponibles.")
+    
+    elif len(liste_fichiers) == 1:
+        return os.path.join(project_path, "extract_auto", "Downloads", app, liste_fichiers[0])
 
     # Liste pour stocker les DataFrames
     df = pd.DataFrame()

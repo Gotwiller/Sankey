@@ -18,6 +18,10 @@ def cleaning(chemin):
     df['label'] = df.apply(lambda row: row['Action'] if row['Action'] == 'NewSceneFromScratch' else row['label'], axis=1)
     df['label'] = df.apply(lambda row: row['Action'] if row['Action'] == 'CaptureScene' else row['label'], axis=1)
     df['label'] = df.apply(lambda row: row['pd1'] if row['label'] == 'xH_Timeline_Navigation_Button' else row['label'], axis=1)
+    df.rename(
+        columns={"pd20": "expID"},
+        inplace=True
+    ) 
 
     ## Drop de variables
     df = df[df["label"] != "graphicCard"].reset_index(drop=True)

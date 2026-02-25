@@ -43,8 +43,8 @@ def format_filename_from_range(range_str):
         end_str = end_str + '.000Z' if '.000' not in end_str else end_str + 'Z'
 
     # Parser les dates
-    start = datetime.strptime(start_str, "%Y-%m-%dT%H:%M:%S.%fZ")
-    end = datetime.strptime(end_str, "%Y-%m-%dT%H:%M:%S.%fZ")
+    start = datetime.strptime(start_str, "%Y-%m-%dT%H:%M:%S.%fZ") + timedelta(hours=1)
+    end = datetime.strptime(end_str, "%Y-%m-%dT%H:%M:%S.%fZ") + timedelta(hours=1)
 
     # Formater pour le nom de fichier (sans caractères interdits)
     start_formatted = start.strftime("%Y-%m-%d")
