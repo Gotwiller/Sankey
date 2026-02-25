@@ -1,0 +1,20 @@
+2026-02-25 15:33:33,248 | INFO | ===== Nouvelle exï¿½cution du pipeline =====
+===== Nouvelle exÃ©cution Wed Feb 25 15:37:17 RST 2026 =====
+/c/Analytics/App/dashboard_streamlit/pipeline_extract.sh: line 19: export: `=': not a valid identifier
+/c/Analytics/App/dashboard_streamlit/pipeline_extract.sh: line 19: export: `"T-5GGpdveFpVqcdgu3JcXAKsORqOriDLDcDOUTQqNgc="': not a valid identifier
+Lockfile crÃ©Ã©. DÃ©but de l'exÃ©cution du script.
+['Data_2026-02-24_2026-02-25.csv']
+Le dataset a ï¿½tï¿½ mis ï¿½ jour avec 0 nouvelles lignes.
+Lockfile supprimÃ©. Fin du script.
+===== Nouvelle exÃ©cution Wed Feb 25 15:42:46 RST 2026 =====
+/c/Analytics/App/dashboard_streamlit/pipeline_extract.sh: line 19: export: `=': not a valid identifier
+/c/Analytics/App/dashboard_streamlit/pipeline_extract.sh: line 19: export: `"T-5GGpdveFpVqcdgu3JcXAKsORqOriDLDcDOUTQqNgc="': not a valid identifier
+Lockfile crÃ©Ã©. DÃ©but de l'exÃ©cution du script.
+Le fichier Data_2026-02-24_2026-02-25.csv existe déjà dans le dossier de téléchargement. Aucune nouvelle donnée n'a été téléchargée.
+Lockfile supprimÃ©. Fin du script.
+===== Nouvelle exÃ©cution Wed Feb 25 15:48:42 RST 2026 =====
+/c/Analytics/App/dashboard_streamlit/pipeline_extract.sh: line 19: export: `=': not a valid identifier
+/c/Analytics/App/dashboard_streamlit/pipeline_extract.sh: line 19: export: `"T-5GGpdveFpVqcdgu3JcXAKsORqOriDLDcDOUTQqNgc="': not a valid identifier
+Lockfile crÃ©Ã©. DÃ©but de l'exÃ©cution du script.
+Le fichier Data_2026-02-24_2026-02-25.csv existe déjà dans le dossier de téléchargement. Aucune nouvelle donnée n'a été téléchargée.
+Lockfile supprimÃ©. Fin du script.

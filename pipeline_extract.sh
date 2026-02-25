@@ -1,3 +1,18 @@
+#!/bin/bash
+cd "$(dirname "$0")" || exit 1
+
+
+LOG_DIR="/c/Analytics/App/dashboard_streamlit/extract_auto/logs"
+mkdir -p "$LOG_DIR"
+
+TODAY=$(date +"%Y-%m-%d")
+LOG_FILE="$LOG_DIR/$TODAY.log"
+
+# Capture tout (stdout + stderr) et affiche aussi dans le terminal
+exec > >(tee -a "$LOG_FILE") 2>&1
+
+echo "===== Nouvelle exécution $(date) ====="
+
 # 1. Récupération de la variable d'environnement
 #!/bin/bash
 if [ -f ".env" ]; then

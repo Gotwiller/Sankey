@@ -21,10 +21,10 @@ def merge_csv(app, data_clean_path):
 
     if len(dataset_all) <= len(merged_dataset):
         merged_dataset.to_csv(os.path.join(project_path, "data", app, "final_dataset.csv"), index=False)
-        print(f"Le dataset a été mis à jour avec {len(merged_dataset) - len(dataset_all)} nouvelles lignes.")
+        print(f"Le dataset a ete mis a jour avec {len(merged_dataset) - len(dataset_all)} nouvelles lignes.")
 
     else:
-        print("Erreur les données ont été corrompus : le dataset n'a pas été mis à jour.")
+        print("Erreur les données ont ete corrompus : le dataset n'a pas été mis à jour.")
 
 
     

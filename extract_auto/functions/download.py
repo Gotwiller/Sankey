@@ -25,8 +25,8 @@ def download_data(app, date_min, date_max, delta_range_hours=24):
     username = "gmx3"
     tenant_name = "3dexcite_analytics"
 
-    date_debut = date_min + "T23:00:00.000Z"
-    date_fin = date_max + "T23:00:00.000Z"
+    date_debut = date_min + "T00:00:00.000Z"
+    date_fin = date_max + "T00:00:00.000Z"
     liste_fichiers = []
 
     # Configuration de Chrome
@@ -128,10 +128,16 @@ def download_data(app, date_min, date_max, delta_range_hours=24):
 
             liste_fichiers.append(filename)
 
+        return liste_fichiers
+
+    except Exception as e:
+        print("Erreur pendant le téléchargement :", e)
+        raise  
+
     finally:
         driver.quit()
-        return liste_fichiers
     
 if __name__ == "__main__":
     download_data()
+    
    

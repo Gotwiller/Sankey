@@ -6,6 +6,7 @@ from datetime import datetime, timedelta
 import os
 from dotenv import load_dotenv
 
+
 load_dotenv()
 project_path = os.getenv("PROJECT_PATH")
 
@@ -14,8 +15,8 @@ if __name__ == "__main__":
     app = "xH"
 
     if auto == True:
-        yesterday = datetime.now() - timedelta(days=2)
-        today = datetime.now()- timedelta(days=1)
+        yesterday = datetime.now() - timedelta(days=1)
+        today = datetime.now()
         
         (yesterday_day, yesterday_month, yesterday_year) = (yesterday.day, yesterday.month, yesterday.year)
         (today_day, today_month, today_year) = (today.day, today.month, today.year)
