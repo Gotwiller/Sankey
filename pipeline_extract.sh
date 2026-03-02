@@ -5,8 +5,8 @@ cd "$(dirname "$0")" || exit 1
 LOG_DIR="/c/Analytics/App/dashboard_streamlit/extract_auto/logs"
 mkdir -p "$LOG_DIR"
 
-TODAY=$(date +"%Y-%m-%d")
-LOG_FILE="$LOG_DIR/$TODAY.log"
+YESTERDAY=$(date -d "yesterday" +"%Y-%m-%d")
+LOG_FILE="$LOG_DIR/$YESTERDAY.log"
 
 # Capture tout (stdout + stderr) et affiche aussi dans le terminal
 exec > >(tee -a "$LOG_FILE") 2>&1
