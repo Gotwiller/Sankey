@@ -11,10 +11,6 @@ def merge_csv(app, data_clean_path):
 
     dataset_all = pd.read_csv(os.path.join(project_path, "data", app, "final_dataset.csv"))
     dataset_to_add = pd.read_csv(data_clean_path)
-    dataset_to_add.rename(
-        columns={"user.hash: Descending": "user.hash"},
-        inplace=True
-    )
 
     merged_dataset = pd.concat([dataset_all, dataset_to_add], ignore_index=True)
     merged_dataset.drop_duplicates(inplace=True)
