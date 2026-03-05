@@ -227,7 +227,6 @@ def sankey (df, sankey_direction=1 , target="CaptureScene", nb_flux_1=6, nb_flux
             transition_counts = filtered_transition_counts_n2 + transition_counts_n1 + filtered_transition_counts_n3
 
         transition_counts = sorted(transition_counts, key=lambda x: x[1], reverse=True)
-        print(transition_counts)
         ## Structuration données
        
         # Utilisez une liste et un ensemble pour éviter les doublons tout en conservant l'ordre
@@ -238,7 +237,6 @@ def sankey (df, sankey_direction=1 , target="CaptureScene", nb_flux_1=6, nb_flux
                 if not (len(label) == 64 and label.isalnum()) and label not in seen:
                     seen.add(label)
                     all_labels.append(label)
-        print(all_labels)
 
         def order_key(label):
             if label == target:

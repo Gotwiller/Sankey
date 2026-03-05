@@ -175,6 +175,7 @@ else:
         nb_events_jour = round(len(df_actuel) / (duree_periode / (1000 * 60 * 60 * 24)))
         nb_events_jour_last_period = round(len(df_precedent) / (duree_last_period / (1000 * 60 * 60 * 24)))
         trend_events = f"{round(nb_events_jour / nb_events_jour_last_period * 100 - 100, 1)}% compared to previous {period_fd}" if period_fd_no_trend is None or tc == True else period_fd_no_trend
+        color_events = "off" if trend_events == period_fd_no_trend else "normal"
 
         ## Métrique users
         nb_users = df_actuel['user.hash'].nunique()
@@ -198,6 +199,7 @@ else:
             trend_exp_per_user = f"{round((nb_experience_per_user / nb_experience_per_user_last_period * 100 - 100), 1)}% compared to previous {period_fd}"
         else:
             trend_exp_per_user = period_fd_no_trend_exp_id
+        color_exp_per_user = "off" if trend_exp_per_user == period_fd_no_trend_exp_id else "normal"
 
         ## Métrique stickiness
         stickiness_period = stickiness_average(df_actuel, t_start=t_period_start, t_end=t_period_end)
@@ -221,6 +223,7 @@ else:
         else:
             trend_time_to_publish = period_fd_no_trend_exp_id
         time_to_publish_value = f"{time_to_publish_period} hours" if time_to_publish_period != 0 else "No data"
+        color_time_to_publish = "off" if trend_time_to_publish == period_fd_no_trend_exp_id else "inverse"
 
         ######################################## Disposition
         with col1: 
@@ -234,12 +237,12 @@ else:
                     "**Stickiness** is the ratio **WAU/MAU** (Weekly Active Users / Monthly Active Users). "
                     "The result is the % of monthly active users also active each week."            )
         with col2:     
-            st.metric(label="Experience per user (Data From September 14th)", value=f"{nb_experience_per_user}", delta= trend_exp_per_user,border = True)
+            st.metric(label="Experience per user (Data From September 14th)", value=f"{nb_experience_per_user}", delta= trend_exp_per_user, delta_color= color_exp_per_user, border = True)
         #with col2:
             #st.metric(label="Total Unique Users", value=f"{nb_users}", delta=trend_users, border = True)
         with col3:    
-            st.metric(label="Time to Publish (Data From September 14th)", value=time_to_publish_value, delta=trend_time_to_publish, border = True)
+            st.metric(label="Time to Publish (Data From September 14th)", value=time_to_publish_value, delta=trend_time_to_publish, delta_color= color_time_to_publish,border = True)
 
         with col4:    
-            st.metric(label="Tracked User Actions/Day", value=f"{nb_events_jour}", delta= trend_events, border = True)
+            st.metric(label="Tracked User Actions/Day", value=f"{nb_events_jour}", delta= trend_events, delta_color= color_events,border = True)
 
