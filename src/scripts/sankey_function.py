@@ -1,3 +1,5 @@
+from operator import eq
+
 import pandas as pd
 import plotly.graph_objects as go
 from collections import Counter
@@ -64,7 +66,7 @@ def sankey (df, sankey_direction=1 , target="CaptureScene", nb_flux_1=6, nb_flux
 
                 transitions_p1_split = []
                 for seq in sequences :
-                    if seq[1] in labels_p1_split:
+                    if seq[1] in labels_p1_split and len(seq) >= 2:
                         transitions_p1_split.append((seq[0], seq[1], seq[4]))
                 
                 ## Retirer bouclage
@@ -95,7 +97,8 @@ def sankey (df, sankey_direction=1 , target="CaptureScene", nb_flux_1=6, nb_flux
             transitions_p2 = []
 
             for seq in sequences:
-                transitions_p2.append((seq[1], seq[2]))
+                if len(seq) >= 3:
+                    transitions_p2.append((seq[1], seq[2]))
             transition_counts_p2 = Counter(transitions_p2).most_common(50)
             transition_counts_p2 = [((inner_tuple[0], inner_tuple[1]), value) for inner_tuple, value in transition_counts_p2]
 
@@ -116,10 +119,12 @@ def sankey (df, sankey_direction=1 , target="CaptureScene", nb_flux_1=6, nb_flux
             transition_counts_p2_split = Counter(transitions_p2_split).most_common(100)"""
         
             labels_p2 = [inner_tuple[1] for inner_tuple, value in filtered_transition_counts_p2]
+                
             ## N+3
             transitions_p3 = []
             for seq in sequences:
-                transitions_p3.append((seq[2], seq[3]))
+                if len(seq) >= 4:
+                    transitions_p3.append((seq[2], seq[3]))
             transition_counts_p3 = Counter(transitions_p3).most_common(100)
 
             filtered_transition_counts_p3 = [
@@ -161,7 +166,7 @@ def sankey (df, sankey_direction=1 , target="CaptureScene", nb_flux_1=6, nb_flux
                 
                 transitions_n1_split = []
                 for seq in sequences :
-                    if seq[2] in labels_n1_split:
+                    if seq[2] in labels_n1_split and len(seq) >= 2:
                         transitions_n1_split.append((seq[2], seq[3], seq[4]))
             
                 ## Retirer bouclage
@@ -190,7 +195,7 @@ def sankey (df, sankey_direction=1 , target="CaptureScene", nb_flux_1=6, nb_flux
             ## N-2
             transitions_n2 = []
             for seq in sequences:
-                if len(seq) >= 2:
+                if len(seq) >= 3:
                     transitions_n2.append((seq[1], seq[2]))
 
             transition_counts_n2 = Counter(transitions_n2).most_common(100)
@@ -206,7 +211,7 @@ def sankey (df, sankey_direction=1 , target="CaptureScene", nb_flux_1=6, nb_flux
             ## N-3
             transitions_n3 = []
             for seq in sequences:
-                if len(seq) >= 3:
+                if len(seq) >= 4:
                     transitions_n3.append((seq[0], seq[1]))
 
             transition_counts_n3 = Counter(transitions_n3).most_common(100)
@@ -221,12 +226,19 @@ def sankey (df, sankey_direction=1 , target="CaptureScene", nb_flux_1=6, nb_flux
             filtered_transition_counts_n3 = filtered_transition_counts_n3[:nb_flux_3]
             transition_counts = filtered_transition_counts_n2 + transition_counts_n1 + filtered_transition_counts_n3
 
+        transition_counts = sorted(transition_counts, key=lambda x: x[1], reverse=True)
+        print(transition_counts)
         ## Structuration données
-        all_labels = list({
-            label for (transition, count) in transition_counts
-            for label in transition
-            if not (len(label) == 64 and label.isalnum())
-        })
+       
+        # Utilisez une liste et un ensemble pour éviter les doublons tout en conservant l'ordre
+        seen = set()
+        all_labels = []
+        for (transition, count) in transition_counts:
+            for label in transition:
+                if not (len(label) == 64 and label.isalnum()) and label not in seen:
+                    seen.add(label)
+                    all_labels.append(label)
+        print(all_labels)
 
         def order_key(label):
             if label == target:
@@ -279,12 +291,17 @@ def sankey (df, sankey_direction=1 , target="CaptureScene", nb_flux_1=6, nb_flux
         x_positions = [None] * len(counted_label)
         y_positions = [None] * len(counted_label)
         
-        y_start = 0.01
-        y_step_1 = (1 - 0.05) / (nb_noeuds_1-1)
-        y_step_2 = (1 - 0.05) / (nb_noeuds_2-1)
-        y_step_3 = (1 - 0.05) / (nb_noeuds_3-1)
+        def compute_y_params(nb_noeuds):
+            y_start = 0.5 if nb_noeuds == 1 else 0.01
+            y_step = (1 - 0.05) / max(nb_noeuds - 1, 1)
+            return y_start, y_step
 
-        y_current_1, y_current_2, y_current_3 = y_start, y_start, y_start
+
+        y_start_1, y_step_1 = compute_y_params(nb_noeuds_1)
+        y_start_2, y_step_2 = compute_y_params(nb_noeuds_2)
+        y_start_3, y_step_3 = compute_y_params(nb_noeuds_3)
+
+        y_current_1, y_current_2, y_current_3 = y_start_1, y_start_2, y_start_3
 
         if sankey_direction==1 :
             for i, label in enumerate(counted_label):
