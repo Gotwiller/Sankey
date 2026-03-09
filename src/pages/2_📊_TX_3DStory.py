@@ -2,8 +2,8 @@ import streamlit as st
 from datetime import date, datetime, timedelta
 import pandas as pd
 from scripts import sankey_function as sf
-from scripts.activity import matrix_function as mf
-from scripts.activity.stickiness import stickiness_average
+from scripts.users_activity import matrix_function as mf
+from scripts.users_activity.stickiness import stickiness_average
 import os
 from dotenv import load_dotenv
 from scripts.fds_manager import get_fds_list, fds_to_dates
