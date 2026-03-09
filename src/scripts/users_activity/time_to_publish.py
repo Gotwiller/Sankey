@@ -1,5 +1,6 @@
 from datetime import datetime
 import pandas as pd
+import plotly.express as px
 
 def time_to_publish(df, type_of_publish="all"):
     df = df[df["timestamp"] > datetime(2025, 9, 14).timestamp() * 1000]
@@ -42,6 +43,7 @@ def time_to_publish(df, type_of_publish="all"):
                 time_diff_hours = time_diff_ms / (1000*60*60)
 
                 results.append({
+                    'type_of_publish': publish_event['label'].iloc[0],
                     'exp_id': exp_id,
                     'publish_time': publish_time,
                     'first_appearance_time': first_appearance_time,
@@ -50,7 +52,26 @@ def time_to_publish(df, type_of_publish="all"):
         results_df = pd.DataFrame(results)
         # 4. Retourner un DataFrame avec les résultats
         ttp_mean = round(results_df["time_to_publish_days"].mean(), 2)
-        return ttp_mean
+        return ttp_mean, results_df
+
+def time_to_publish_detailed(df):
+    publish_types = {
+        'PublishVideo': 'video',
+        'PublishDSXM': 'dsxm',
+        'PublishRaytracingImage': 'raytracing',
+        'PublishGLTF': 'gltf',
+        "PublishVecto": "vecto",
+        "PublishRasterImage": "raster"
+    }
+    
+    df_ttp = time_to_publish(df)[1]
+    df_ttp['type_of_publish'] = df_ttp['type_of_publish'].map(publish_types)
+    df_ttp["time_to_publish_hours"] = df_ttp["time_to_publish_days"]*24
+    fig = px.box(df_ttp, y="time_to_publish_hours", x = "type_of_publish", log_y=True,
+                 labels={"time_to_publish_hours": "Time to Publish (hours)", "type_of_publish": "Type of Publish"})
+    return fig
+    
+
 
 """TESTING THE FUNCTION
 df = pd.read_csv("data/xH/final_dataset.csv")

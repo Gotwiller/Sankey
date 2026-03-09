@@ -4,7 +4,7 @@ import pandas as pd
 from scripts import sankey_function as sf
 from scripts.users_activity import matrix_function as mf
 from scripts.users_activity.stickiness import stickiness_average
-from scripts.users_activity.time_to_publish import time_to_publish
+from scripts.users_activity.time_to_publish import time_to_publish, time_to_publish_detailed
 from scripts.users_activity.publishers_rate import publi_rate
 import os
 from dotenv import load_dotenv
@@ -56,6 +56,8 @@ if 'date_range' not in st.session_state:
     st.session_state.date_range = (d_s, d_e)
 if 'selected_fd' not in st.session_state:
     st.session_state.selected_fd = None
+if "show_ttp_advanced" not in st.session_state:
+    st.session_state.show_ttp_advanced = False
 
 # ------------------------
 # Callback quand FD change
@@ -184,6 +186,9 @@ else:
         ##Normalisation
         #trend_users = f"{round((nb_users/duree_periode) / (nb_users_last_period/duree_last_period) * 100 - 100, 1)}% compared to previous {period_fd}" if period_fd_no_trend is None or tc == True else period_fd_no_trend
 
+
+
+
         ## Métrique experience
         if datetime_end < datetime(2025, 9, 14):
             nb_experience_per_user = "No data"
@@ -207,24 +212,35 @@ else:
         ##stickiness_last_period = stickiness_average(df_actuel, t_start=t_previous_period_start_effective, t_end=t_period_start)
         ##trend_stickiness = round(stickiness_period / stickiness_last_period * 100 - 100, 1) if duree_last_period > one_week else None  #####  MODIFIER VALEUR one_week
         
+
+
+
+
         ## Time To Publish
         ##Choix du type de publish
-        with col3:
-            st.selectbox(
-                "Select the type of publish",
-                options=["all", "video", "dsxm", "vecto", "raster", "raytracing", "gltf"],
-                index=0,
-                key="type_of_publish"
-            )
+        #with col3:
+        #    st.selectbox(
+        #        "Select the type of publish",
+        #        options=["all", "video", "dsxm", "vecto", "raster", "raytracing", "gltf"],
+        #        index=0,
+        #        key="type_of_publish"
+        #    )
 
-        time_to_publish_period = time_to_publish(df_actuel, st.session_state.type_of_publish)
+        time_to_publish_period = time_to_publish(df_actuel)[0]
         if (period_fd_no_trend_exp_id is None or tc == True) and t_previous_period_start>=int(datetime(2025, 9, 13).timestamp()*1000):
-            time_to_publish_last_period = time_to_publish(df_precedent, st.session_state.type_of_publish)
+            time_to_publish_last_period = time_to_publish(df_precedent)[0]
             trend_time_to_publish = f"{round(((time_to_publish_period-time_to_publish_last_period) / time_to_publish_last_period) * 100, 1)}% compared to previous {period_fd}"
         else:
             trend_time_to_publish = period_fd_no_trend_exp_id
         time_to_publish_value = f"{time_to_publish_period} hours" if time_to_publish_period != 0 else "No data"
         color_time_to_publish = "off" if trend_time_to_publish == period_fd_no_trend_exp_id else "inverse"
+
+
+        ############# Graph avancé
+        button_label = "View graph" if st.session_state.show_ttp_advanced else "Hide graph"
+
+       
+
 
         ##Publishers Rate
         publishers_rate_period = publi_rate(df_actuel)
@@ -259,8 +275,14 @@ else:
         
         with col3:    
             st.metric(label="Time to Publish (Data From September 14th)", value=time_to_publish_value, delta=trend_time_to_publish, delta_color= color_time_to_publish,border = True)
+             # Bouton pour basculer l'état
+            if st.button(button_label, key="ttp_advanced"):
+                st.session_state.show_ttp_advanced = not st.session_state.show_ttp_advanced
+            if st.session_state.show_ttp_advanced:
+                time_to_publish_detailed_period = time_to_publish_detailed(df_actuel)
+                st.plotly_chart(time_to_publish_detailed_period)
 
         
         with col4:    
             st.metric(label="Tracked User Actions/Day", value=f"{nb_events_jour}", delta= trend_events, delta_color= color_events,border = True)
-
+            
