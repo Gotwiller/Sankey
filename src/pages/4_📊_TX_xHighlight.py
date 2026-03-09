@@ -237,9 +237,11 @@ else:
 
 
         ############# Graph avancé
-        button_label = "View graph" if st.session_state.show_ttp_advanced else "Hide graph"
+        ##def toggle_graph():
+        ##    st.session_state.show_ttp_advanced = not st.session_state.show_ttp_advanced
+        time_to_publish_detailed_period = time_to_publish_detailed(df_actuel)
 
-       
+   
 
 
         ##Publishers Rate
@@ -257,14 +259,14 @@ else:
             else:
                 st.metric(label="Stickiness", value=f"{stickiness_period}", border=True)
 
-            with st.expander("See Stickiness Description", expanded=False):
+            with st.expander("See Stickiness Description", expanded=False, icon="ℹ️"):
                 st.write(
                     "**Stickiness** is the ratio **WAU/MAU** (Weekly Active Users / Monthly Active Users). "
                     "The result is the % of monthly active users also active each week."            )
         ################################### Publishers Rate #################################
             st.metric(label="Publishers' Rate", value=f"{publishers_rate_period}%", delta=trend_publishers_rate, delta_color=color_publishers_rate, border=True)
 
-            with st.expander("See Publishers' Rate Description", expanded=False):
+            with st.expander("See Publishers' Rate Description", expanded=False, icon="ℹ️"):
                 st.write(
                     "**Publishers' Rate** is the percentage of users who published at least once among all users. "
                 )
@@ -273,13 +275,14 @@ else:
         #with col2:
             #st.metric(label="Total Unique Users", value=f"{nb_users}", delta=trend_users, border = True)
         
-        with col3:    
+        with col3: 
             st.metric(label="Time to Publish (Data From September 14th)", value=time_to_publish_value, delta=trend_time_to_publish, delta_color= color_time_to_publish,border = True)
-             # Bouton pour basculer l'état
-            if st.button(button_label, key="ttp_advanced"):
-                st.session_state.show_ttp_advanced = not st.session_state.show_ttp_advanced
-            if st.session_state.show_ttp_advanced:
-                time_to_publish_detailed_period = time_to_publish_detailed(df_actuel)
+            #st.button(
+            #    "Hide graph" if st.session_state.show_ttp_advanced else "View graph",
+            #    on_click=toggle_graph
+            #)
+
+            with st.expander("Time to Publish Graph", icon="📊"):
                 st.plotly_chart(time_to_publish_detailed_period)
 
         
