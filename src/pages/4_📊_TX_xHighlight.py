@@ -2,9 +2,10 @@ import streamlit as st
 from datetime import date, datetime, timedelta
 import pandas as pd
 from scripts import sankey_function as sf
-from scripts.activity import matrix_function as mf
-from scripts.activity.stickiness import stickiness_average
-from scripts.activity.activity_time import time_to_publish
+from scripts.users_activity import matrix_function as mf
+from scripts.users_activity.stickiness import stickiness_average
+from scripts.users_activity.time_to_publish import time_to_publish
+from scripts.users_activity.publishers_rate import publi_rate
 import os
 from dotenv import load_dotenv
 from scripts.fds_manager import get_fds_list, fds_to_dates
@@ -225,8 +226,16 @@ else:
         time_to_publish_value = f"{time_to_publish_period} hours" if time_to_publish_period != 0 else "No data"
         color_time_to_publish = "off" if trend_time_to_publish == period_fd_no_trend_exp_id else "inverse"
 
-        ######################################## Disposition
+        ##Publishers Rate
+        publishers_rate_period = publi_rate(df_actuel)
+        publishers_rate_last_period = publi_rate(df_precedent)
+        trend_publishers_rate = f"{round((publishers_rate_period - publishers_rate_last_period) / publishers_rate_last_period * 100, 1)}% compared to previous {period_fd}" if period_fd_no_trend is None or tc == True else period_fd_no_trend
+        color_publishers_rate = "off" if trend_publishers_rate == period_fd_no_trend else "normal"
+
+
+        ########################################################################## Mise en page ##########################################################################
         with col1: 
+        ################################### Stickiness #################################
             if stickiness_period is None:
                 st.error("Stickiness : Period must cover at least 1 month")
             else:
@@ -236,13 +245,22 @@ else:
                 st.write(
                     "**Stickiness** is the ratio **WAU/MAU** (Weekly Active Users / Monthly Active Users). "
                     "The result is the % of monthly active users also active each week."            )
+        ################################### Publishers Rate #################################
+            st.metric(label="Publishers' Rate", value=f"{publishers_rate_period}%", delta=trend_publishers_rate, delta_color=color_publishers_rate, border=True)
+
+            with st.expander("See Publishers' Rate Description", expanded=False):
+                st.write(
+                    "**Publishers' Rate** is the percentage of users who published at least once among all users. "
+                )
         with col2:     
             st.metric(label="Experience per user (Data From September 14th)", value=f"{nb_experience_per_user}", delta= trend_exp_per_user, delta_color= color_exp_per_user, border = True)
         #with col2:
             #st.metric(label="Total Unique Users", value=f"{nb_users}", delta=trend_users, border = True)
+        
         with col3:    
             st.metric(label="Time to Publish (Data From September 14th)", value=time_to_publish_value, delta=trend_time_to_publish, delta_color= color_time_to_publish,border = True)
 
+        
         with col4:    
             st.metric(label="Tracked User Actions/Day", value=f"{nb_events_jour}", delta= trend_events, delta_color= color_events,border = True)
 
