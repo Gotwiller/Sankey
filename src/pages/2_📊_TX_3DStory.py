@@ -184,7 +184,7 @@ else:
                 st.error("Stickiness : Period must cover at least 1 month")
             else:
                 st.metric(label="Stickiness", value=f"{stickiness_period}", border=True)
-            with st.expander("See Stickiness Description", expanded=False):
+            with st.expander("See Stickiness Description", expanded=False, icon="ℹ️"):
                 st.write(
                     "**Stickiness** is the ratio **WAU/MAU** (Weekly Active Users / Monthly Active Users). "
                     "The result is the % of monthly active users also active each week."            )
