@@ -241,8 +241,6 @@ else:
         ##    st.session_state.show_ttp_advanced = not st.session_state.show_ttp_advanced
         time_to_publish_detailed_period = time_to_publish_detailed(df_actuel)
 
-   
-
 
         ##Publishers Rate
         publishers_rate_period = publi_rate(df_actuel)
@@ -281,9 +279,13 @@ else:
             #    "Hide graph" if st.session_state.show_ttp_advanced else "View graph",
             #    on_click=toggle_graph
             #)
+            if t_period_start >= int(datetime(2025, 9, 13).timestamp()*1000):
+                with st.expander("Time to Publish Graph", icon="📊"):
+                    st.plotly_chart(time_to_publish_detailed_period)
 
-            with st.expander("Time to Publish Graph", icon="📊"):
-                st.plotly_chart(time_to_publish_detailed_period)
+   
+           
+
 
         
         with col4:    
