@@ -35,6 +35,9 @@ def fds_to_dates(fds, app):
         df = pd.read_csv(project_path + "/data/xH/final_dataset.csv")
     elif app == "3DStory":
         df = pd.read_csv(project_path + "/data/3DStory/final_dataset.csv")
+    else:
+        raise ValueError("Unknown app")
+    
     last_day_extract = df['timestamp'].max()
     last_day_extract_date = date.fromtimestamp(last_day_extract / 1000)
 
@@ -50,4 +53,3 @@ def fds_to_dates(fds, app):
     # Retourner les dates pour la FDS demandée
     return fds_date_mapping.get(fds, (today - timedelta(days=90), today))
    
-    return fds_date_mapping.get(fds, (today - timedelta(days=90), today))

@@ -9,7 +9,7 @@ def stickiness_average(df, t_start=None, t_end=None):# Gestion de la plage de da
     df["date_only"] = df["date"].dt.date
 
     # Exclure les week-ends (samedi=5, dimanche=6)
-    df = df[df["date"].dt.weekday < 7]
+    #df = df[df["date"].dt.weekday < 7]
 
     # Vérifier la durée de la période
     if (df["date"].max() - df["date"].min()).days < 28:  # Moins d'un mois
@@ -42,7 +42,7 @@ def stickiness_average(df, t_start=None, t_end=None):# Gestion de la plage de da
     # Calculer le nombre de mois couverts par les semaines complètes
     min_date = df_complete["date"].min()
     max_date = df_complete["date"].max()
-    nb_months = max(1, (max_date - min_date).days / 30)
+    nb_months = max(1, (max_date - min_date).days / 30.44)
 
     # Normaliser le MAU
     normalized_mau = mau / nb_months

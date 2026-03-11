@@ -1,13 +1,8 @@
-from operator import eq
-
 import pandas as pd
 import plotly.graph_objects as go
 from collections import Counter
 from .colors import colors
 from datetime import datetime
-import time
-
-start_time = time.time()
 
 def sankey (df, sankey_direction=1 , target="CaptureScene", nb_flux_1=6, nb_flux_2=8, nb_flux_3=10, user_range=[0,100], drop_bouclage=False, drop_others=False, flows_details=False, start_date=None, end_date=None, show_params=True):
     if start_date and end_date:
@@ -41,6 +36,7 @@ def sankey (df, sankey_direction=1 , target="CaptureScene", nb_flux_1=6, nb_flux
         if sankey_direction == 1 : 
             sequences = []
             for user_hash, idx in event_indices:
+
                 liste_seq = df.loc[idx:idx + 3, "label"].tolist() 
                 if len(liste_seq) >= 4:
                     path = [liste_seq [0],f"{liste_seq[1]}_1", f"{liste_seq[2]}_2", f"{liste_seq[3]}_3", user_hash]
