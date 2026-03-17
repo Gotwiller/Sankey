@@ -1,37 +1,43 @@
 from datetime import datetime
 import pandas as pd
 import plotly.express as px
+import plotly.graph_objects as go
+import numpy as np
 
-def time_to_publish(df, type_of_publish="all"):
-    df = df[df["timestamp"] > datetime(2025, 9, 14).timestamp() * 1000]
 
-    if df.empty:
+def get_publish_labels(type_of_publish):
+    if type_of_publish == "all":
+        return ['PublishVideo', 'PublishDSXM', 'PublishRaytracingImage', 'PublishGLTF', "PublishVecto", "PublishRasterImage"]
+    elif type_of_publish == "video":
+        return ['PublishVideo']
+    elif type_of_publish == "dsxm":
+        return ['PublishDSXM']
+    elif type_of_publish == "vecto":
+        return ['PublishVecto']
+    elif type_of_publish == "raster":
+        return ['PublishRasterImage']
+    elif type_of_publish == "raytracing":
+        return ['PublishRaytracingImage']
+    elif type_of_publish == "gltf":
+        return ['PublishGLTF']
+
+def time_to_publish(df_all, df_period, type_of_publish="all"):
+    df_all = df_all[df_all["timestamp"] > datetime(2025, 9, 14).timestamp() * 1000]
+
+    if df_all.empty or df_period.empty:
         return 0, pd.DataFrame()
     
     else:
         results = []
+        
+        publish_labels = get_publish_labels(type_of_publish)
+        exp_id_w_publish = df_period.loc[df_period["label"].isin(publish_labels), "expID"]
 
-        for exp_id in df['expID'].unique():
-            exp_data = df[df['expID'] == exp_id]
-
-            # Trouver le timestamp du premier "publish"
-            if type_of_publish == "all":
-                publish_labels = ['PublishVideo', 'PublishDSXM', 'PublishRaytracingImage', 'PublishGLTF', "PublishVecto", "PublishRasterImage"]
-            elif type_of_publish == "video":
-                publish_labels = ['PublishVideo']
-            elif type_of_publish == "dsxm":
-                publish_labels = ['PublishDSXM']
-            elif type_of_publish == "vecto":
-                publish_labels = ['PublishVecto']
-            elif type_of_publish == "raster":
-                publish_labels = ['PublishRasterImage']
-            elif type_of_publish == "raytracing":
-                publish_labels = ['PublishRaytracingImage']
-            elif type_of_publish == "gltf":
-                publish_labels = ['PublishGLTF']
+        for exp_id in exp_id_w_publish.unique():
+            exp_data = df_all[df_all['expID'] == exp_id]
+            exp_data = exp_data.sort_values('timestamp')
 
             publish_event = exp_data[exp_data['label'].isin(publish_labels)]
-            publish_event = publish_event.sort_values('timestamp')
 
             if not publish_event.empty:
                 publish_time = publish_event.iloc[0]['timestamp']
@@ -55,7 +61,7 @@ def time_to_publish(df, type_of_publish="all"):
         ttp_mean = round(results_df["time_to_publish_hours"].mean(), 2)
         return ttp_mean, results_df
 
-def time_to_publish_detailed(df):
+def time_to_publish_detailed(df_all, df_period):
     publish_types = {
         'PublishVideo': 'Video',
         'PublishDSXM': 'DSXM',
@@ -65,18 +71,35 @@ def time_to_publish_detailed(df):
         "PublishRasterImage": "Raster"
     }
     
-    df_ttp = time_to_publish(df)[1]
+    df_ttp = time_to_publish(df_all, df_period)[1]
     if df_ttp.empty:
         return 0
     df_ttp['type_of_publish'] = df_ttp['type_of_publish'].map(publish_types)
-    fig = px.box(df_ttp, y="time_to_publish_hours", x = "type_of_publish", log_y=True,
-                 labels={"time_to_publish_hours": "Time to Publish (hours)", "type_of_publish": "Type of Publish"})
+
+    counts = df_ttp.groupby("type_of_publish").size()
+    df_ttp["count"] = df_ttp["type_of_publish"].map(
+        lambda g: f"{g} (n={counts[g]})"
+    )
+
+    colors = ["red", "blue", "green", "orange", "purple", "brown"]  # couleurs des box
+    fig = go.Figure()
+
+    for i, g in enumerate(df_ttp["count"].unique()):
+        y = df_ttp[df_ttp["count"]==g]["time_to_publish_hours"]
+        fig.add_trace(go.Box(
+            y=y,
+            name=g,
+            line=dict(color=colors[i]),          
+        ))
+    fig.update_yaxes(type="log", tickformat=".2f")
+    fig.update_traces(boxpoints=False)
+    fig.update_layout(showlegend=False)
+
     return fig
     
 
 
-"""TESTING THE FUNCTION
-df = pd.read_csv("data/xH/final_dataset.csv")
-time_to_publish = time_to_publish(df)
-print(time_to_publish)
-"""
+#TESTING THE FUNCTION
+#df = pd.read_csv("../data/xH/final_dataset.csv")
+#time_to_publish = time_to_publish(df, df)
+#print(time_to_publish[1])

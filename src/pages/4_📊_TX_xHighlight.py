@@ -129,8 +129,6 @@ else:
         #    st.plotly_chart(mf.matrix_activity(df, checkbox), width='stretch')
         #    checkbox = st.checkbox("Display unique users insted of number of events")
 
-        col1, col2, col3, col4 = st.columns(4)
-
            
         ##############################
         ####   Période actuelle   ####
@@ -237,20 +235,35 @@ else:
 
 
         ## Time To Publish
-        time_to_publish_period = time_to_publish(df_actuel)[0]
+        #TODO Gérer le triple cas 
+        ## Cas période + trend OK
+        print(period_fd_no_trend_exp_id)
+        print(tc)
+        print(t_previous_period_start>=int(datetime(2025, 9, 13).timestamp()*1000))
         if (period_fd_no_trend_exp_id is None or tc == True) and t_previous_period_start>=int(datetime(2025, 9, 13).timestamp()*1000):
-            time_to_publish_last_period = time_to_publish(df_precedent)[0]
+            time_to_publish_period = time_to_publish(df,df_actuel)[0]
+            time_to_publish_last_period = time_to_publish(df,df_precedent)[0]
             trend_time_to_publish = f"{round((time_to_publish_period - time_to_publish_last_period), 1)} hours compared to previous {period_fd}"
+            time_to_publish_detailed_period = time_to_publish_detailed(df, df_actuel)
+
+        ## Cas période OK mais pas de trend
+        elif period_fd_no_trend_exp_id == True and t_previous_period_start<=int(datetime(2025, 9, 13).timestamp()*1000):
+            time_to_publish_period = time_to_publish(df,df_actuel)[0]
+            time_to_publish_detailed_period = time_to_publish_detailed(df, df_actuel)
+
+        #### Cas période avant 14 Septembre
         else:
+            time_to_publish_period = None
+            time_to_publish_detailed_period = None
             trend_time_to_publish = period_fd_no_trend_exp_id
-        time_to_publish_value = f"{time_to_publish_period} hours" if time_to_publish_period != 0 else "No data"
+
+        time_to_publish_value = f"{time_to_publish_period} hours" if time_to_publish_period is not None else "No data"
         color_time_to_publish = "off" if trend_time_to_publish == period_fd_no_trend_exp_id else "normal"
         arrow_time_to_publish = "off" if color_time_to_publish == "off" else "auto"
 
         ############# Graph avancé
         ##def toggle_graph():
         ##    st.session_state.show_ttp_advanced = not st.session_state.show_ttp_advanced
-        time_to_publish_detailed_period = time_to_publish_detailed(df_actuel)
 
 
         ##Publishers Rate
@@ -261,44 +274,48 @@ else:
         arrow_publishers_rate = "off" if color_publishers_rate =="off" else "auto"
 
         ########################################################################## Mise en page ##########################################################################
+        col1, col2 = st.columns(2)
         with col1: 
         ################################### Stickiness #################################
             if stickiness_period is None:
                 st.error("Stickiness : Period must cover at least 1 month")
             else:
                 st.metric(label="Stickiness", value=f"{stickiness_period}", border=True)
-
+            
+            #### Description
             with st.expander("See Stickiness Description", expanded=False, icon="ℹ️"):
                 st.write(
                     "**Stickiness** is the ratio **WAU/MAU** (Weekly Active Users / Monthly Active Users). "
                     "The result is the % of monthly active users also active each week."            )
+                
         ################################### Publishers Rate #################################
             st.metric(label="Publishers' Rate", value=f"{publishers_rate_period}%", delta=trend_publishers_rate, delta_color=color_publishers_rate,delta_arrow=arrow_publishers_rate, border=True)
 
+            #### Description
             with st.expander("See Publishers' Rate Description", expanded=False, icon="ℹ️"):
                 st.write(
                     "**Publishers' Rate** is the percentage of users who published at least once among all users. "
                 )
-        with col2:     
+
+        ################################# Experience per user #################################    
             st.metric(label="Experience per user (Data From September 14th)", value=f"{nb_experience_per_user}", delta= trend_exp_per_user, delta_color= color_exp_per_user, delta_arrow=arrow_exp_per_user, border = True)
-        #with col2:
-            #st.metric(label="Total Unique Users", value=f"{nb_users}", delta=trend_users, border = True)
         
-        with col3: 
+        
+        ################################# TimeToPublish #################################
+        with col2: 
             st.metric(label="Time to Publish (Data From September 14th)", value=time_to_publish_value, delta=trend_time_to_publish, delta_color= color_time_to_publish, delta_arrow= arrow_time_to_publish, border = True)
-            #st.button(
-            #    "Hide graph" if st.session_state.show_ttp_advanced else "View graph",
-            #    on_click=toggle_graph
-            #)
-            if t_period_start >= int(datetime(2025, 9, 13).timestamp()*1000):
-                with st.expander("Time to Publish Graph", icon="📊"):
-                    st.plotly_chart(time_to_publish_detailed_period)
-
    
-           
+            #### Description
+            with st.expander("See Time to Publish Description", expanded=False, icon="ℹ️"):
+                st.write(
+                    "**Time to publish** corresponds to the time elapsed between the creation of an experience and its first publish. "
+                )
 
+            ##### Graph
+            if time_to_publish_detailed_period is not None:
+                with st.expander("Time to Publish Graph", icon="📊"):
+                    st.plotly_chart()
 
-        
-        with col4:    
+        ################################ User Action/Day #################################
             st.metric(label="Tracked User Actions/Day", value=f"{nb_events_jour}", delta= trend_events, delta_color= color_events, delta_arrow=arrow_events, border = True)
             
