@@ -69,7 +69,10 @@ def time_to_publish(df_all, df_period, type_of_publish="all"):
                 })
         results_df = pd.DataFrame(results)
         # 4. Retourner un DataFrame avec les résultats
-        ttp_mean = round(results_df["time_to_publish_hours"].mean(), 2)
+        if not results_df.empty:
+            ttp_mean = round(results_df["time_to_publish_hours"].mean(), 2)
+        else:
+            ttp_mean = "No experience created"
         return ttp_mean, results_df
 
 def time_to_publish_detailed(df_all, df_period):
@@ -84,7 +87,7 @@ def time_to_publish_detailed(df_all, df_period):
     
     df_ttp = time_to_publish(df_all, df_period)[1]
     if df_ttp.empty:
-        return 0
+        return None
     df_ttp['type_of_publish'] = df_ttp['type_of_publish'].map(publish_types)
 
     counts = df_ttp.groupby("type_of_publish").size()

@@ -168,12 +168,16 @@ else:
                 period_fd_no_trend = "Select another FD - No data from previous FD"
                 period_fd_no_trend_exp_id = period_fd_no_trend
             else:
-                period_fd_no_trend = "Select a smaller period to have a trend" 
-                period_fd_no_trend_exp_id = period_fd_no_trend
+                period_fd_no_trend = "Select an other period to have a trend" 
             t_min_df = df['timestamp'].min()
             t_previous_period_start = t_period_start - duree_periode
             ##### Debut effectif de la période précédente, si periode dépasse les données dispo
             t_previous_period_start = max(t_previous_period_start, t_min_df)
+            
+            if t_previous_period_start<datetime(2025, 9, 13).timestamp()*1000:
+                period_fd_no_trend_exp_id = period_fd_no_trend
+            else: 
+                period_fd_no_trend_exp_id = None
         
         duree_last_period = t_period_start - t_previous_period_start
         df_precedent = df[(df['timestamp'] >= t_previous_period_start) & (df['timestamp'] < t_period_start)]
@@ -232,29 +236,38 @@ else:
         ##trend_stickiness = round(stickiness_period / stickiness_last_period * 100 - 100, 1) if duree_last_period > one_week else None  #####  MODIFIER VALEUR one_week
         
 
-
-        ## Time To Publish
-        #TODO Gérer le triple cas 
-        ## Cas période + trend OK
-        print(t_previous_period_start>=int(datetime(2025, 9, 13).timestamp()*1000))
-        if (period_fd_no_trend_exp_id is None or periode_egales == True) and t_previous_period_start>=int(datetime(2025, 9, 13).timestamp()*1000):
-            time_to_publish_period = time_to_publish(df,df_actuel)[0]
-            time_to_publish_last_period = time_to_publish(df,df_precedent)[0]
-            trend_time_to_publish = f"{round((time_to_publish_period - time_to_publish_last_period), 1)} hours compared to previous {period_fd}"
-            time_to_publish_detailed_period = time_to_publish_detailed(df, df_actuel)
-
-        ## Cas période OK mais pas de trend
-        elif period_fd_no_trend_exp_id == True and t_previous_period_start<=int(datetime(2025, 9, 13).timestamp()*1000):
-            time_to_publish_period = time_to_publish(df,df_actuel)[0]
-            time_to_publish_detailed_period = time_to_publish_detailed(df, df_actuel)
-
-        #### Cas période avant 14 Septembre
-        else:
+        print("aaaaaaaaaaaaaaaaaaaa", period_fd_no_trend, periode_egales)
+        ############## Time To Publish ##############
+        # * Gestion du quadruple cas de trend 
+        ## Cas période avant 14 Septembre
+        if t_period_end<=int(datetime(2025, 9, 13).timestamp()*1000):
             time_to_publish_period = None
             time_to_publish_detailed_period = None
             trend_time_to_publish = period_fd_no_trend_exp_id
+        
+        else:
+            time_to_publish_period = time_to_publish(df,df_actuel)[0]
 
-        time_to_publish_value = f"{time_to_publish_period} hours" if time_to_publish_period is not None else "No data"
+            ## Cas ou auncune nouvelle exp n a été créé
+            if time_to_publish_period == "No experience created":
+                time_to_publish_detailed_period = None
+                trend_time_to_publish = period_fd_no_trend_exp_id
+
+            ## Cas période OK mais pas de trend
+            elif period_fd_no_trend_exp_id is not None:
+                time_to_publish_period = f"{time_to_publish_period} hours"
+                time_to_publish_detailed_period = time_to_publish_detailed(df, df_actuel)
+                trend_time_to_publish = period_fd_no_trend_exp_id
+
+            ## Cas période + trend OK
+            elif (period_fd_no_trend_exp_id is None or periode_egales == True) and t_previous_period_start>=int(datetime(2025, 9, 13).timestamp()*1000):
+                time_to_publish_last_period = time_to_publish(df,df_precedent)[0]
+                trend_time_to_publish = f"{round((time_to_publish_period - time_to_publish_last_period), 1)} hours compared to previous {period_fd}"
+                time_to_publish_period = f"{time_to_publish_period} hours"
+                time_to_publish_detailed_period = time_to_publish_detailed(df, df_actuel)
+       
+
+        time_to_publish_value = time_to_publish_period if time_to_publish_period is not None else "No data"
         color_time_to_publish = "off" if trend_time_to_publish == period_fd_no_trend_exp_id else "normal"
         arrow_time_to_publish = "off" if color_time_to_publish == "off" else "auto"
 
