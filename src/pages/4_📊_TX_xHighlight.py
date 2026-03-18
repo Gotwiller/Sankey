@@ -179,11 +179,10 @@ else:
         df_precedent = df[(df['timestamp'] >= t_previous_period_start) & (df['timestamp'] < t_period_start)]
 
         ###### Tendance calculée ?  #########
-        one_month = 1000 * 60 * 60 * 24 * 30
-        if duree_last_period == duree_periode and df['timestamp'].max() - t_period_end <= one_month:   # TODO: A modifier pour donner l info de période trop lointaine dans la trend    
-            tc = True
+        if duree_last_period == duree_periode:
+            periode_egales = True
         else: 
-            tc = False
+            periode_egales = False
 
         
         ##############################
@@ -193,7 +192,7 @@ else:
         ## Métrique events
         nb_events_jour = round(len(df_actuel) / (duree_periode / (1000 * 60 * 60 * 24)))
         nb_events_jour_last_period = round(len(df_precedent) / (duree_last_period / (1000 * 60 * 60 * 24)))
-        trend_events = f"{round(nb_events_jour / nb_events_jour_last_period * 100 - 100, 1)}% compared to previous {period_fd}" if period_fd_no_trend is None or tc == True else period_fd_no_trend
+        trend_events = f"{round(nb_events_jour / nb_events_jour_last_period * 100 - 100, 1)}% compared to previous {period_fd}" if period_fd_no_trend is None or periode_egales == True else period_fd_no_trend
         color_events = "off" if trend_events == period_fd_no_trend else "normal"
         arrow_events = color_events if color_events == "off" else "auto"
 
@@ -202,7 +201,7 @@ else:
         nb_users = df_actuel['user.hash'].nunique()
         nb_users_last_period = df_precedent['user.hash'].nunique()
         ##Normalisation
-        #trend_users = f"{round((nb_users/duree_periode) / (nb_users_last_period/duree_last_period) * 100 - 100, 1)}% compared to previous {period_fd}" if period_fd_no_trend is None or tc == True else period_fd_no_trend
+        #trend_users = f"{round((nb_users/duree_periode) / (nb_users_last_period/duree_last_period) * 100 - 100, 1)}% compared to previous {period_fd}" if period_fd_no_trend is None or periode_egales == True else period_fd_no_trend
 
 
         ## Métrique experience
@@ -216,7 +215,7 @@ else:
             nb_users = df_user_exp['user.hash'].nunique()
             nb_experience_per_user = round(df_user_exp["expID"].nunique() / nb_users, 1)
         
-        if (period_fd_no_trend_exp_id is None or tc == True) and t_previous_period_start>=datetime(2025, 9, 13).timestamp()*1000:
+        if (period_fd_no_trend_exp_id is None or periode_egales == True) and t_previous_period_start>=datetime(2025, 9, 13).timestamp()*1000:
             nb_experience_per_user_last_period = round(df_precedent["expID"].nunique() / nb_users_last_period, 1)
             trend_exp_per_user = f"{round((nb_experience_per_user / nb_experience_per_user_last_period * 100 - 100), 1)}% compared to previous {period_fd}"
         else:
@@ -237,10 +236,8 @@ else:
         ## Time To Publish
         #TODO Gérer le triple cas 
         ## Cas période + trend OK
-        print(period_fd_no_trend_exp_id)
-        print(tc)
         print(t_previous_period_start>=int(datetime(2025, 9, 13).timestamp()*1000))
-        if (period_fd_no_trend_exp_id is None or tc == True) and t_previous_period_start>=int(datetime(2025, 9, 13).timestamp()*1000):
+        if (period_fd_no_trend_exp_id is None or periode_egales == True) and t_previous_period_start>=int(datetime(2025, 9, 13).timestamp()*1000):
             time_to_publish_period = time_to_publish(df,df_actuel)[0]
             time_to_publish_last_period = time_to_publish(df,df_precedent)[0]
             trend_time_to_publish = f"{round((time_to_publish_period - time_to_publish_last_period), 1)} hours compared to previous {period_fd}"
@@ -269,7 +266,7 @@ else:
         ##Publishers Rate
         publishers_rate_period = publi_rate(df_actuel)
         publishers_rate_last_period = publi_rate(df_precedent)
-        trend_publishers_rate = f"{round((publishers_rate_period - publishers_rate_last_period) / publishers_rate_last_period * 100, 1)}% compared to previous {period_fd}" if period_fd_no_trend is None or tc == True else period_fd_no_trend
+        trend_publishers_rate = f"{round((publishers_rate_period - publishers_rate_last_period) / publishers_rate_last_period * 100, 1)}% compared to previous {period_fd}" if period_fd_no_trend is None or periode_egales == True else period_fd_no_trend
         color_publishers_rate = "off" if trend_publishers_rate == period_fd_no_trend else "normal"
         arrow_publishers_rate = "off" if color_publishers_rate =="off" else "auto"
 
@@ -308,13 +305,13 @@ else:
             #### Description
             with st.expander("See Time to Publish Description", expanded=False, icon="ℹ️"):
                 st.write(
-                    "**Time to publish** corresponds to the time elapsed between the creation of an experience and its first publish. "
+                    "**Time to publish** corresponds to the time elapsed between the creation of an experience and its first publication. This metric **only** includes experiences created during the selected period/FD."
                 )
 
             ##### Graph
             if time_to_publish_detailed_period is not None:
                 with st.expander("Time to Publish Graph", icon="📊"):
-                    st.plotly_chart()
+                    st.plotly_chart(time_to_publish_detailed_period)
 
         ################################ User Action/Day #################################
             st.metric(label="Tracked User Actions/Day", value=f"{nb_events_jour}", delta= trend_events, delta_color= color_events, delta_arrow=arrow_events, border = True)

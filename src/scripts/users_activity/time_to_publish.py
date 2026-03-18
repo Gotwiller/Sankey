@@ -28,12 +28,23 @@ def time_to_publish(df_all, df_period, type_of_publish="all"):
         return 0, pd.DataFrame()
     
     else:
-        results = []
-        
         publish_labels = get_publish_labels(type_of_publish)
-        exp_id_w_publish = df_period.loc[df_period["label"].isin(publish_labels), "expID"]
+        exp_id_w_publish = df_period.loc[df_period["label"].isin(publish_labels), "expID"].unique()
 
-        for exp_id in exp_id_w_publish.unique():
+         # Pré-calcul : permet d'aggréger 
+        agg_all = df_all.groupby("expID")["timestamp"].agg(["min", "max"])
+        min_period = df_period["timestamp"].min()
+        max_period = df_period["timestamp"].max()
+
+        exp_id_created_in_period = [
+            exp_id for exp_id in exp_id_w_publish
+            if exp_id in agg_all.index
+            and (min_period < agg_all.loc[exp_id, "min"])
+            and (max_period > agg_all.loc[exp_id, "min"])
+        ]
+
+        results = []
+        for exp_id in exp_id_created_in_period:
             exp_data = df_all[df_all['expID'] == exp_id]
             exp_data = exp_data.sort_values('timestamp')
 
