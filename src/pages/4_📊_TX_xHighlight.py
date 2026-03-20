@@ -196,7 +196,10 @@ else:
         ## Métrique events
         nb_events_jour = round(len(df_actuel) / (duree_periode / (1000 * 60 * 60 * 24)))
         nb_events_jour_last_period = round(len(df_precedent) / (duree_last_period / (1000 * 60 * 60 * 24)))
-        trend_events = f"{round(nb_events_jour / nb_events_jour_last_period * 100 - 100, 1)}% compared to previous {period_fd}" if period_fd_no_trend is None or periode_egales == True else period_fd_no_trend
+        if (nb_events_jour !=0) and (nb_events_jour_last_period!=0):
+            trend_events = f"{round(nb_events_jour / nb_events_jour_last_period * 100 - 100, 1)}% compared to previous {period_fd}" if period_fd_no_trend is None or periode_egales == True else period_fd_no_trend
+        else:
+            trend_events = period_fd_no_trend
         color_events = "off" if trend_events == period_fd_no_trend else "normal"
         arrow_events = color_events if color_events == "off" else "auto"
 
@@ -217,15 +220,23 @@ else:
             else :
                 df_user_exp = df_actuel
             nb_users = df_user_exp['user.hash'].nunique()
-            nb_experience_per_user = round(df_user_exp["expID"].nunique() / nb_users, 1)
+            
+            if (nb_users !=0):
+                nb_experience_per_user = round(df_user_exp["expID"].nunique() / nb_users, 1)
+            else : 
+                nb_experience_per_user = "No Data"
         
-        if (period_fd_no_trend_exp_id is None or periode_egales == True) and t_previous_period_start>=datetime(2025, 9, 13).timestamp()*1000:
+        if (period_fd_no_trend_exp_id is None or periode_egales == True) and (t_previous_period_start>=datetime(2025, 9, 13).timestamp()*1000) and not (nb_experience_per_user == "No Data") and (nb_users_last_period !=0):
             nb_experience_per_user_last_period = round(df_precedent["expID"].nunique() / nb_users_last_period, 1)
-            trend_exp_per_user = f"{round((nb_experience_per_user / nb_experience_per_user_last_period * 100 - 100), 1)}% compared to previous {period_fd}"
-        else:
-            trend_exp_per_user = period_fd_no_trend_exp_id
+            if nb_experience_per_user_last_period!=0:
+                trend_exp_per_user = f"{round((nb_experience_per_user / nb_experience_per_user_last_period * 100 - 100), 1)}% compared to previous {period_fd}"
+            else:
+                trend_exp_per_user = "Select an other period to have a trend"
 
-        color_exp_per_user = "off" if trend_exp_per_user == period_fd_no_trend_exp_id else "normal"
+        else:
+            trend_exp_per_user = "Select an other period to have a trend"
+
+        color_exp_per_user = "off" if trend_exp_per_user == "Select an other period to have a trend" else "normal"
         arrow_exp_per_user = color_exp_per_user if color_exp_per_user == "off" else "auto"
 
 
@@ -236,7 +247,6 @@ else:
         ##trend_stickiness = round(stickiness_period / stickiness_last_period * 100 - 100, 1) if duree_last_period > one_week else None  #####  MODIFIER VALEUR one_week
         
 
-        print("aaaaaaaaaaaaaaaaaaaa", period_fd_no_trend, periode_egales)
         ############## Time To Publish ##############
         # * Gestion du quadruple cas de trend 
         ## Cas période avant 14 Septembre
@@ -279,7 +289,10 @@ else:
         ##Publishers Rate
         publishers_rate_period = publi_rate(df_actuel)
         publishers_rate_last_period = publi_rate(df_precedent)
-        trend_publishers_rate = f"{round((publishers_rate_period - publishers_rate_last_period) / publishers_rate_last_period * 100, 1)}% compared to previous {period_fd}" if period_fd_no_trend is None or periode_egales == True else period_fd_no_trend
+        if (publishers_rate_period !=0) and (publishers_rate_last_period !=0):
+            trend_publishers_rate = f"{round((publishers_rate_period - publishers_rate_last_period) / publishers_rate_last_period * 100, 1)}% compared to previous {period_fd}" if period_fd_no_trend is None or periode_egales == True else period_fd_no_trend
+        else:
+            trend_publishers_rate = period_fd_no_trend
         color_publishers_rate = "off" if trend_publishers_rate == period_fd_no_trend else "normal"
         arrow_publishers_rate = "off" if color_publishers_rate =="off" else "auto"
 
