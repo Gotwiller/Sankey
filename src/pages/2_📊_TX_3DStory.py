@@ -72,7 +72,7 @@ def reset_fd():
 liste_fds = get_fds_list()
 
 st.selectbox(
-    "Or select a FD",
+    "Select a FD",
     options=liste_fds,
     index=None,
     key="selected_fd",
@@ -86,7 +86,7 @@ else:
 
 if b is None:
     st.date_input(
-        "Select a period",
+        "Or select a period",
         key="date_range",
         min_value=first_date,
         max_value=last_date,
