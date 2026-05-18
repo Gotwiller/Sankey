@@ -97,7 +97,7 @@ else:
     d_s, d_e = st.session_state.date_range
 
     st.date_input(
-        "Select a period",
+        "Or select a period",
         key="date_range",
         min_value=first_date,
         max_value=last_date,
