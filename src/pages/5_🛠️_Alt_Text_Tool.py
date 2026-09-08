@@ -7,6 +7,7 @@ import re
 from scripts.connections import Endpoint
 import time
 from dotenv import load_dotenv
+from scripts import prompts_API as p
 
 ##############################
 ####     Mise en page     ####
@@ -22,11 +23,31 @@ st.set_page_config(
 load_dotenv()
 project_path = os.getenv("PROJECT_PATH")
 
+# --- Erreur #1 : variable d'environnement manquante ---
+if not project_path:
+    st.error("The PROJECT_PATH environment variable was not found. Please check your .env file.")
+    st.stop()
+ 
 @st.cache_data
 def load_chunks():
-    with open(project_path + "/data/Aura/data_for_indexation.json", encoding="utf-8") as f:
-        return json.load(f)
-
+   # --- Erreur #2 : fichier JSON absent, mal formé ou vide ---
+    file_path = project_path + "/data/Aura/data_for_indexation.json"
+    try:
+        with open(file_path, encoding="utf-8") as f:
+            data = json.load(f)
+    except FileNotFoundError:
+        st.error(f"File not found: {file_path}")
+        st.stop()
+    except json.JSONDecodeError as e:
+        st.error(f"The JSON file is malformed: {e}")
+        st.stop()
+ 
+    if not data:
+        st.error("The chunks file is empty.")
+        st.stop()
+ 
+    return data
+ 
 chunks = load_chunks()
 
 service_url = "https://devopsmgy6c2in77646-euw1-28dsw20729-aiai.3dx-staging.3ds.com"
@@ -35,14 +56,25 @@ tenant = "euw1"
 username = "SVC_3DEXPERIENCE_KPI"
 password = "SandboxesLovers06!"
 
-
+colG, colD = st.columns(2)
 ##### Début Script 
-st.session_state.url = st.text_input(label="Paste the image link")
+st.session_state.url = colG.text_input(label="Paste the image link")
 
 if st.session_state.url:
-    st.image(st.session_state.url)
+    st.session_state.url = re.sub(
+        r"english", "English", st.session_state.url, flags=re.IGNORECASE
+    )
+
+st.session_state.prompt_alt_text = colD.text_area(label="Edit the prompt for alt text generation", 
+    value =p.prompt_alt_text_modifiable, height="stretch")
+
+st.session_state.prompt_llm_as_a_judge = colD.text_area(label="Edit the prompt for llm as a judge evaluation", value= p.prompt_llm_as_a_judge_modifiable, height="stretch")
+
+if st.session_state.url:
+    colG.image(st.session_state.url)
 
     image_name = st.session_state.url.split('/')[-1]
+
 
     def get_chunk_order(chunk):
         event_id = chunk.get("event__id", "")
@@ -64,10 +96,22 @@ if st.session_state.url:
         if st.session_state.url in d.get("content__body", "")
     ]
 
-    content_title = chunk_image[0]["content__title"]
-    content_description = chunk_image[0]["content__description"]
-    url_doc = chunk_image[0]["event__id"]
-    st.text(url_doc)
+
+    # --- Erreur #4 : IndexError si aucune chunk ne contient l'URL ---
+    if not chunk_image:
+        st.error("No chunk matching this image URL was found in the data.")
+        st.stop()
+
+    try:
+        content_title = chunk_image[0]["content__title"]
+        content_description = chunk_image[0]["content__description"]
+        url_doc = chunk_image[0]["event__id"].split("htm_")[0] + "htm"
+    except KeyError as e:
+        st.error(f"Missing key in the matching chunk: {e}")
+        st.stop()
+
+    colG.text("Link(s) to the documentation in which the image appears :")
+    colG.caption(url_doc)
 
     if chunk_image:
         current_chunk = chunk_image[0]
@@ -105,91 +149,13 @@ if st.session_state.url:
         content_current = current_chunk["content__body"]
         content_after = next_chunk["content__body"] if next_chunk else ""
 
-    endpoint = Endpoint(service_url, tenant)
+    try:
+        endpoint = Endpoint(service_url, tenant)
+    except Exception as e:
+        st.error(f"Could not initialize the connection to the endpoint: {e}")
+        st.stop()
 
-    CRAFT = f"""
-    # CONTEXT
-    This image is inserted in a software user's guide. 
-    \"\"\"
-    Guide title : {content_title}
-    \"\"\"
-    Guide description : {content_description}
-    \"\"\"
-    Image filename: {image_name}
-    \"\"\"
-    Chunk of the guide immediately before the image:
-    \"\"\"
-    {content_before}
-    \"\"\"
-    Chunk of the guide that contains the image:
-    \"\"\"
-    {content_current}
-    \"\"\"
-    Chunk of the guide immediately after the image:
-    \"\"\"
-    {content_after}
-    \"\"\"
-    The alternative text must be readable by a screen reader.
-
-    # ROLE
-    You are a technical writer specializing in accessibility documentation.
-
-    # ACTION
-    Create alternative text for the uploaded image, following these guidelines:
-
-    ## Start
-    - Begin with the most important information first, so screen reader users hear the key point immediately.
-    - Open with the image type:
-    - "A screenshot presents..."
-    - "A diagram illustrates..."
-    - "A graph shows..."
-
-    ## Content
-    - Describe only what is relevant to the reader's understanding — keep it focused and purposeful.
-    - Emphasize the *purpose* of the image rather than listing every visible element.
-
-    ## Wording
-    - Integrate keywords naturally to support SEO, without sounding forced.
-    - Do not use words like "image" or "photo" — screen readers already announce this.
-    - Match the tone and terminology of the surrounding page content for accuracy and coherence.
-
-    # FORMAT
-
-    ## Length
-    - Keep the description short and scannable:
-    - **Simple screenshots**: 10–30 words
-    - **Annotated screenshots** (numbers, leader lines, added text): 20–50 words
-    - **Complex diagrams**: 20–40 words
-    - Limit to 1–2 sentences maximum.
-
-    # TARGET
-    Length: Between 80 and 150 characters.
-    """
-
-    gautier_context = f"""
-    You are writing alt text for an image in a technical documentation page.
-
-    Length: Between 80 and 150 characters.
-
-    Image filename: {image_name} - ONLY for context, don't write it in the alt text
-
-    Chunk immediately before the image:
-    \"\"\"
-    {content_before}
-    \"\"\"
-
-    Chunk that contains the image:
-    \"\"\"
-    {content_current}
-    \"\"\"
-
-    Chunk immediately after the image:
-    \"\"\"
-    {content_after}
-    \"\"\"
-
-    Alt text:
-    """
+    CRAFT =  p.prompt_alt_text_non_modifiable + st.session_state.prompt_alt_text
 
     post_url = f"/api/v1/tools/media_extraction_open/submit?tool_namespace=ai-assistant-data-processing"
 
@@ -213,68 +179,88 @@ if st.session_state.url:
     total_iterations = len(parsers) * len(figure_describer) * len(contexts)
     current_iteration = 0
 
-    with endpoint.run(username, password) as client:
-        endpoint.make_get_request(client, f"/api/v1/tools")
+    try:
+        with endpoint.run(username, password) as client:
+            try:
+                endpoint.make_get_request(client, f"/api/v1/tools")
+            except Exception as e:
+                st.error(f"Initial GET request to /api/v1/tools failed: {e}")
+                st.stop()
 
-        progress_bar = st.progress(0, text="Requesting...")
-            
-        for context_label, context_value in contexts.items():
-            for fd in figure_describer:
-                for parser_name in parsers:
-                    payload = {
-                        "params": {
-                            "describe_pictures": True,
-                            "classify_images": False,
-                            "doc_parser_params": {
-                                "parser_name": parser_name,
-                                "image_placeholder": "<!image>",
-                                "table_placeholder": "<!table>",
+            progress_bar = st.progress(0, text="Requesting...")
+                
+            for context_label, context_value in contexts.items():
+                for fd in figure_describer:
+                    for parser_name in parsers:
+                        payload = {
+                            "params": {
+                                "describe_pictures": True,
+                                "classify_images": False,
+                                "doc_parser_params": {
+                                    "parser_name": parser_name,
+                                    "image_placeholder": "<!image>",
+                                    "table_placeholder": "<!table>",
+                                },
+                                "figure_describer_params": {
+                                    "model_name" : fd,
+                                },
+                                "add_object_info": False,
                             },
-                            "figure_describer_params": {
-                                "model_name" : fd,
+                            "args": {
+                                "dataframe_records": [
+                                    {
+                                        "input": st.session_state.url,
+                                        "type": "url",
+                                        "format": st.session_state.url.split(".")[-1],
+                                        "title": image_name,
+                                        "image_context": context_value,
+                                    }
+                                ]
                             },
-                            "add_object_info": False,
-                        },
-                        "args": {
-                            "dataframe_records": [
-                                {
-                                    "input": st.session_state.url,
-                                    "type": "url",
-                                    "format": st.session_state.url.split(".")[-1],
-                                    "title": image_name,
-                                    "image_context": context_value,
-                                }
-                            ]
-                        },
-                    }
+                        }
 
-                    try:
-                        resp = endpoint.make_post_request(client, post_url, payload)
-                        resp_json = resp.json()
-                        results.append({
-                            "context_condition": context_label,
-                            "describer": fd,
-                            "parser": parser_name,
-                            "response": resp_json[0]["chunk_content"],
-                        })
-                    except Exception as e:
-                        results.append({
-                            "parser": parser_name,
-                            "context_condition": context_label,
-                            "describer": fd,
-                            "status": "error",
-                            "response": None,
-                        })
+                        try:
+                            resp = endpoint.make_post_request(client, post_url, payload)
+                            resp_json = resp.json()
 
-                    current_iteration +=1
-                    progress_bar.progress(
-                        current_iteration / total_iterations,
-                        text=f"Requesting... ({current_iteration}/{total_iterations})"
-                    )
-                    time.sleep(0.2)
+                            # --- Erreur #6 : réponse vide ou clé chunk_content absente ---
+                            if not resp_json:
+                                raise ValueError("Empty response from the API")
+                            if "chunk_content" not in resp_json[0]:
+                                raise KeyError("Missing 'chunk_content' key in the response")
+                            
+                            results.append({
+                                "context_condition": context_label,
+                                "describer": fd,
+                                "parser": parser_name,
+                                "response": resp_json[0]["chunk_content"].split("Description: ")[-1],
+                                "llm_as_a_judge" : "WIP",
+                            })
+                        except Exception as e:
+                            results.append({
+                                "parser": parser_name,
+                                "context_condition": context_label,
+                                "describer": fd,
+                                "status": "error",
+                                "response": None,
+                                "llm_as_a_judge" : "WIP",
+                            })
+
+                        current_iteration +=1
+                        progress_bar.progress(
+                            current_iteration / total_iterations,
+                            text=f"Requesting... ({current_iteration}/{total_iterations})"
+                        )
+                        time.sleep(0.2)
+
+    except Exception as e:
+        st.error(f"Error while connecting or running the API requests: {e}")
+        st.stop()
     
     df = pd.DataFrame(results)
-    df.to_csv("data.csv")
+    #df.to_csv("data.csv")
+
+    #prompt_llm_as_a_judge = p.prompt_llm_as_a_judge_non_modifiable + df[0]["response"] + st.session_state.prompt_llm_as_a_judge
 
     #df = pd.read_csv("data.csv")
     def color_cells(val):
@@ -291,7 +277,15 @@ if st.session_state.url:
         elif val == figure_describer[1]:
             return 'background-color: #be8ef5'  
 
-    styled_df = df.style.applymap(color_cells)
+    # --- Erreur #8 : applymap déprécié + dataframe potentiellement vide ---
+    if df.empty:
+        st.warning("No results to display.")
+    else:
+        try:
+            styled_df = df.style.map(color_cells)
+        except AttributeError:
+            styled_df = df.style.applymap(color_cells)
+ 
+        st.table(styled_df)
 
-    st.table(styled_df)
     progress_bar.empty()
