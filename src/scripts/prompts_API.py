@@ -21,8 +21,7 @@ prompt_alt_text_non_modifiable = """
     {content_after}
     \"\"\"
     The alternative text must be readable by a screen reader.
-
-    {st.session_state.prompt_alt_text}
+    {prompt_alt_text}
 """
 
 prompt_alt_text_modifiable = """# ROLE
@@ -71,6 +70,9 @@ prompt_llm_as_a_judge_non_modifiable ="""
     {content_after}
 
     Generated alt text:
+    {alt_text}
+
+    {prompt_llm_as_a_judge}
 """
 
 prompt_llm_as_a_judge_modifiable = """Your task:

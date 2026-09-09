@@ -155,7 +155,15 @@ if st.session_state.url:
         st.error(f"Could not initialize the connection to the endpoint: {e}")
         st.stop()
 
-    CRAFT =  p.prompt_alt_text_non_modifiable + st.session_state.prompt_alt_text
+    CRAFT = p.prompt_alt_text_non_modifiable.format(
+        content_title=content_title,
+        content_description=content_description,
+        image_name=image_name,
+        content_before=content_before,
+        content_current=content_current,
+        content_after=content_after,
+        prompt_alt_text=st.session_state.prompt_alt_text
+    ) 
 
     post_url = f"/api/v1/tools/media_extraction_open/submit?tool_namespace=ai-assistant-data-processing"
 
@@ -178,6 +186,11 @@ if st.session_state.url:
 
     total_iterations = len(parsers) * len(figure_describer) * len(contexts)
     current_iteration = 0
+
+    def extract_description(text, field_name):
+        pattern = rf"{field_name}:\s*(.*?)(?=\n?[A-Z][a-zA-Z]*:\s|\Z)"
+        match = re.search(pattern, text, re.DOTALL)
+        return match.group(1).strip() if match else None
 
     try:
         with endpoint.run(username, password) as client:
@@ -233,7 +246,7 @@ if st.session_state.url:
                                 "context_condition": context_label,
                                 "describer": fd,
                                 "parser": parser_name,
-                                "response": resp_json[0]["chunk_content"].split("Description: ")[-1],
+                                "response": extract_description(resp_json[0]["chunk_content"], "Description"),
                                 "llm_as_a_judge" : "WIP",
                             })
                         except Exception as e:
@@ -252,15 +265,21 @@ if st.session_state.url:
                             text=f"Requesting... ({current_iteration}/{total_iterations})"
                         )
                         time.sleep(0.2)
-
+    
     except Exception as e:
         st.error(f"Error while connecting or running the API requests: {e}")
         st.stop()
-    
+
     df = pd.DataFrame(results)
     #df.to_csv("data.csv")
 
-    #prompt_llm_as_a_judge = p.prompt_llm_as_a_judge_non_modifiable + df[0]["response"] + st.session_state.prompt_llm_as_a_judge
+    #prompt_llm_as_a_judge = p.prompt_llm_as_a_judge_non_modifiable.format(
+    #        content_current=content_current,
+    #        content_before=content_before,
+    #        content_after=content_after,
+    #        alt_text = df[0]["results"]
+    #        prompt_llm_as_a_judge=st.session_state.prompt_llm_as_a_judge
+    #    ) 
 
     #df = pd.read_csv("data.csv")
     def color_cells(val):
