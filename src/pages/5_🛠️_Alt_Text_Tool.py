@@ -65,10 +65,10 @@ if st.session_state.url:
         r"english", "English", st.session_state.url, flags=re.IGNORECASE
     )
 
-st.session_state.prompt_alt_text = colD.text_area(label="Edit the prompt for alt text generation", 
+st.session_state.prompt_alt_text = colD.text_area(label="Edit the prompt for alt text generation (Context is providen automatically to the LLM)", 
     value =p.prompt_alt_text_modifiable, height="stretch")
 
-st.session_state.prompt_llm_as_a_judge = colD.text_area(label="Edit the prompt for llm as a judge evaluation", value= p.prompt_llm_as_a_judge_modifiable, height="stretch")
+st.session_state.prompt_llm_as_a_judge = colD.text_area(label="Edit the prompt for llm as a judge evaluation (Context is providen automatically to the LLM)", value= p.prompt_llm_as_a_judge_modifiable, height="stretch")
 
 if st.session_state.url:
     colG.image(st.session_state.url)
