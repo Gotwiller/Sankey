@@ -8,6 +8,8 @@ from scripts.connections import Endpoint
 import time
 from dotenv import load_dotenv
 from scripts import prompts_API as p
+import requests
+import base64
 
 ##############################
 ####     Mise en page     ####
@@ -64,6 +66,8 @@ if st.session_state.url:
     st.session_state.url = re.sub(
         r"english", "English", st.session_state.url, flags=re.IGNORECASE
     )
+
+st.session_state.format_image = st.session_state.url.split(".")[-1]
 
 st.session_state.prompt_alt_text = colD.text_area(label="Edit the prompt for alt text generation (Context is providen automatically to the LLM)", 
     value =p.prompt_alt_text_modifiable, height="stretch")
@@ -224,7 +228,7 @@ if st.session_state.url:
                                     {
                                         "input": st.session_state.url,
                                         "type": "url",
-                                        "format": st.session_state.url.split(".")[-1],
+                                        "format": st.session_state.format_image,
                                         "title": image_name,
                                         "image_context": context_value,
                                     }
@@ -271,17 +275,31 @@ if st.session_state.url:
         st.stop()
 
     df = pd.DataFrame(results)
-    #df.to_csv("data.csv")
 
-    #prompt_llm_as_a_judge = p.prompt_llm_as_a_judge_non_modifiable.format(
-    #        content_current=content_current,
-    #        content_before=content_before,
-    #        content_after=content_after,
-    #        alt_text = df[0]["results"]
-    #        prompt_llm_as_a_judge=st.session_state.prompt_llm_as_a_judge
-    #    ) 
+    judge_results = []
 
-    #df = pd.read_csv("data.csv")
+    for idx, row in df.iterrows():
+
+        alt_text = row["response"]
+
+        prompt_llm_as_a_judge = p.prompt_llm_as_a_judge_non_modifiable.format(
+            content_current=content_current,
+            content_before=content_before,
+            content_after=content_after,
+            alt_text=alt_text,
+            prompt_llm_as_a_judge=st.session_state.prompt_llm_as_a_judge
+        )
+
+        resp_llm = p.get_llm_as_a_judge(
+            st.session_state.url,
+            st.session_state.format_image,
+            prompt_llm_as_a_judge
+        )
+
+        judge_results.append(resp_llm)
+
+    df["llm_as_a_judge"] = judge_results
+    
     def color_cells(val):
         if val == parsers[0]:
             return 'background-color: #04d449' 
