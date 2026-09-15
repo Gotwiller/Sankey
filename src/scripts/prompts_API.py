@@ -215,7 +215,6 @@ def get_llm_as_a_judge(url, format, prompt):
 
     payload_llm_as_a_judge = {
            "model": "openai/gpt-oss-120b",
-            "max_tokens":300,
                 "messages": [
                     {
                         "role": "user",
@@ -227,7 +226,6 @@ def get_llm_as_a_judge(url, format, prompt):
         }
     llm_as_a_judge = requests.post(url_API, headers=headers, json=payload_llm_as_a_judge, timeout=60)
     llm_as_a_judge = llm_as_a_judge.json()
-    
     return llm_as_a_judge["choices"][0]["message"]["content"]
 
 if __name__ == "__main__":

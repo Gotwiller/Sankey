@@ -188,141 +188,170 @@ if st.session_state.url:
 
     results = []
 
-    total_iterations = len(parsers) * len(figure_describer) * len(contexts)
-    current_iteration = 0
-
     def extract_description(text, field_name):
         pattern = rf"{field_name}:\s*(.*?)(?=\n?[A-Z][a-zA-Z]*:\s|\Z)"
         match = re.search(pattern, text, re.DOTALL)
         return match.group(1).strip() if match else None
 
-    try:
-        with endpoint.run(username, password) as client:
-            try:
-                endpoint.make_get_request(client, f"/api/v1/tools")
-            except Exception as e:
-                st.error(f"Initial GET request to /api/v1/tools failed: {e}")
-                st.stop()
+    with colG:
+        colGG, colGD = st.columns(2)
 
-            progress_bar = st.progress(0, text="Requesting...")
-                
-            for context_label, context_value in contexts.items():
-                for fd in figure_describer:
-                    for parser_name in parsers:
-                        payload = {
-                            "params": {
-                                "describe_pictures": True,
-                                "classify_images": False,
-                                "doc_parser_params": {
-                                    "parser_name": parser_name,
-                                    "image_placeholder": "<!image>",
-                                    "table_placeholder": "<!table>",
-                                },
-                                "figure_describer_params": {
-                                    "model_name" : fd,
-                                },
-                                "add_object_info": False,
-                            },
-                            "args": {
-                                "dataframe_records": [
-                                    {
-                                        "input": st.session_state.url,
-                                        "type": "url",
-                                        "format": st.session_state.format_image,
-                                        "title": image_name,
-                                        "image_context": context_value,
-                                    }
-                                ]
-                            },
-                        }
+        #####Bouton Generation ALt Text
+        with colGG:
+            st.session_state.alt_text_button = st.button("Generate Alt Text", use_container_width=True)
 
-                        try:
-                            resp = endpoint.make_post_request(client, post_url, payload)
-                            resp_json = resp.json()
+        #####Bouton Generation ALt Text + LLM as a judge
+        with colGD:
+            st.session_state.alt_text_llm_button = st.button("Generate Alt Text and LLM as a judge",  use_container_width=True)
 
-                            # --- Erreur #6 : réponse vide ou clé chunk_content absente ---
-                            if not resp_json:
-                                raise ValueError("Empty response from the API")
-                            if "chunk_content" not in resp_json[0]:
-                                raise KeyError("Missing 'chunk_content' key in the response")
-                            
-                            results.append({
-                                "context_condition": context_label,
-                                "describer": fd,
-                                "parser": parser_name,
-                                "response": extract_description(resp_json[0]["chunk_content"], "Description"),
-                                "llm_as_a_judge" : "WIP",
-                            })
-                        except Exception as e:
-                            results.append({
-                                "parser": parser_name,
-                                "context_condition": context_label,
-                                "describer": fd,
-                                "status": "error",
-                                "response": None,
-                                "llm_as_a_judge" : "WIP",
-                            })
+    if st.session_state.alt_text_button:
+        total_iterations = len(parsers) * len(figure_describer) * len(contexts)
 
-                        current_iteration +=1
-                        progress_bar.progress(
-                            current_iteration / total_iterations,
-                            text=f"Requesting... ({current_iteration}/{total_iterations})"
-                        )
-                        time.sleep(0.2)
-    
-    except Exception as e:
-        st.error(f"Error while connecting or running the API requests: {e}")
-        st.stop()
+    elif st.session_state.alt_text_llm_button:
+        total_iterations = len(parsers) * len(figure_describer) * len(contexts) * 2
 
-    df = pd.DataFrame(results)
+    current_iteration = 0
 
-    judge_results = []
-
-    for idx, row in df.iterrows():
-
-        alt_text = row["response"]
-
-        prompt_llm_as_a_judge = p.prompt_llm_as_a_judge_non_modifiable.format(
-            content_current=content_current,
-            content_before=content_before,
-            content_after=content_after,
-            alt_text=alt_text,
-            prompt_llm_as_a_judge=st.session_state.prompt_llm_as_a_judge
-        )
-
-        resp_llm = p.get_llm_as_a_judge(
-            st.session_state.url,
-            st.session_state.format_image,
-            prompt_llm_as_a_judge
-        )
-
-        judge_results.append(resp_llm)
-
-    df["llm_as_a_judge"] = judge_results
-    
-    def color_cells(val):
-        if val == parsers[0]:
-            return 'background-color: #04d449' 
-        elif val == parsers[1]:
-            return 'background-color: #8ea1f5'  
-        elif val == list(contexts.keys())[0]:
-            return 'background-color: #6e6d5d' 
-        #elif val == list(contexts.keys())[1]:
-        #    return 'background-color: #dbd812'  
-        elif val == figure_describer[0]:
-            return 'background-color: #de2b21'  
-        elif val == figure_describer[1]:
-            return 'background-color: #be8ef5'  
-
-    # --- Erreur #8 : applymap déprécié + dataframe potentiellement vide ---
-    if df.empty:
-        st.warning("No results to display.")
-    else:
+    if st.session_state.alt_text_button is True or st.session_state.alt_text_llm_button is True:
         try:
-            styled_df = df.style.map(color_cells)
-        except AttributeError:
-            styled_df = df.style.applymap(color_cells)
- 
-        st.table(styled_df)
+            with endpoint.run(username, password) as client:
+                try:
+                    endpoint.make_get_request(client, f"/api/v1/tools")
+                except Exception as e:
+                    st.error(f"Initial GET request to /api/v1/tools failed: {e}")
+                    st.stop()
 
-    progress_bar.empty()
+                progress_bar = st.progress(0, text="Requesting...")
+                    
+                for context_label, context_value in contexts.items():
+                    for fd in figure_describer:
+                        for parser_name in parsers:
+                            payload = {
+                                "params": {
+                                    "describe_pictures": True,
+                                    "classify_images": False,
+                                    "doc_parser_params": {
+                                        "parser_name": parser_name,
+                                        "image_placeholder": "<!image>",
+                                        "table_placeholder": "<!table>",
+                                    },
+                                    "figure_describer_params": {
+                                        "model_name" : fd,
+                                    },
+                                    "add_object_info": False,
+                                },
+                                "args": {
+                                    "dataframe_records": [
+                                        {
+                                            "input": st.session_state.url,
+                                            "type": "url",
+                                            "format": st.session_state.format_image,
+                                            "title": image_name,
+                                            "image_context": context_value,
+                                        }
+                                    ]
+                                },
+                            }
+
+                            try:
+                                resp = endpoint.make_post_request(client, post_url, payload)
+                                resp_json = resp.json()
+
+                                # --- Erreur #6 : réponse vide ou clé chunk_content absente ---
+                                if not resp_json:
+                                    raise ValueError("Empty response from the API")
+                                if "chunk_content" not in resp_json[0]:
+                                    raise KeyError("Missing 'chunk_content' key in the response")
+                                
+                                results.append({
+                                    "describer": fd,
+                                    "parser": parser_name,
+                                    "response": extract_description(resp_json[0]["chunk_content"], "Description"),
+                                    "llm_as_a_judge" : "WIP",
+                                })
+                            except Exception as e:
+                                results.append({
+                                    "parser": parser_name,
+                                    "describer": fd,
+                                    "status": "error",
+                                    "response": None,
+                                    "llm_as_a_judge" : "Not requested",
+                                })
+
+                            current_iteration +=1
+                            progress_bar.progress(
+                                current_iteration / total_iterations,
+                                text=f"Requesting... ({current_iteration}/{total_iterations})"
+                            )
+        
+        except Exception as e:
+            st.error(f"Error while connecting or running the API requests: {e}")
+            st.stop()
+
+        df = pd.DataFrame(results)
+
+        if st.session_state.alt_text_llm_button is True:
+            judge_results = []
+
+            for idx, row in df.iterrows():
+
+                alt_text = str(row["response"])
+
+                if not alt_text or alt_text == "None":
+                    judge_results.append("N/A")
+                    continue
+
+                prompt_llm_as_a_judge = p.prompt_llm_as_a_judge_non_modifiable.format(
+                    content_current=content_current,
+                    content_before=content_before,
+                    content_after=content_after,
+                    alt_text=alt_text,
+                    prompt_llm_as_a_judge=st.session_state.prompt_llm_as_a_judge
+                )
+
+                try:
+                    resp_llm = p.get_llm_as_a_judge(
+                        st.session_state.url,
+                        st.session_state.format_image,
+                        prompt_llm_as_a_judge
+                    )
+
+                    judge_results.append(resp_llm)
+
+                except Exception as e:
+                    judge_results.append(f"Error: {e}")
+
+                current_iteration +=1
+                progress_bar.progress(
+                    current_iteration / total_iterations,
+                    text=f"Requesting... ({current_iteration}/{total_iterations})"
+                )
+
+            df["llm_as_a_judge"] = judge_results
+        
+        def color_cells(val):
+            if val == parsers[0]:
+                return 'background-color: #04d449' 
+            elif val == parsers[1]:
+                return 'background-color: #8ea1f5'  
+            elif val == list(contexts.keys())[0]:
+                return 'background-color: #6e6d5d' 
+            #elif val == list(contexts.keys())[1]:
+            #    return 'background-color: #dbd812'  
+            elif val == figure_describer[0]:
+                return 'background-color: #de2b21'  
+            elif val == figure_describer[1]:
+                return 'background-color: #be8ef5'  
+
+        # --- Erreur #8 : applymap déprécié + dataframe potentiellement vide ---
+        if df.empty:
+            st.warning("No results to display.")
+        else:
+            try:
+                styled_df = df.style.map(color_cells)
+            except AttributeError:
+                styled_df = df.style.applymap(color_cells)
+    
+            st.table(styled_df)
+
+        progress_bar.empty()
