@@ -188,20 +188,21 @@ def get_llm_as_a_judge(url, format, prompt):
     url_API = 'https://euw1-mlistg-mlinference.3dx-staging.3ds.com/api/mli/v1/chat/completions'
     # Définir la payload complète directement
     payload_describer = {
-       "model": "mistralai/Mistral-Small-4-119B-2603",
+        "model": "mistralai/Mistral-Small-4-119B-2603",
         "max_tokens":500,
-            "messages": [
-                {
-                    "role": "user",
-                    "content": [
-                        {"type": "text", "text": "Describe only the elements in the image that can be objectively observed. Do not provide any alt text, and do not try to be fancy."},
-                        {
-                            "type": "image_url",
-                            "image_url": {"url": f"data:image/{format};base64,{image_base64}"}
-                        }
-                    ]
-                }
-            ]
+        "temperature" : 0,
+        "messages": [
+            {
+                "role": "user",
+                "content": [
+                    {"type": "text", "text": "Describe only the elements in the image that can be objectively observed. Do not provide any alt text, and do not try to be fancy."},
+                    {
+                        "type": "image_url",
+                        "image_url": {"url": f"data:image/{format};base64,{image_base64}"}
+                    }
+                ]
+            }
+        ]
     }
 
     response = requests.post(url_API, headers=headers, json=payload_describer, timeout=60)
@@ -212,18 +213,20 @@ def get_llm_as_a_judge(url, format, prompt):
     Description of the picture :
     {description}
     """ 
-
     payload_llm_as_a_judge = {
-           "model": "openai/gpt-oss-120b",
-                "messages": [
-                    {
-                        "role": "user",
-                        "content": [
-                            {"type": "text", "text": f"{description_prompt} + {prompt}"},
-                        ]
-                    }
+        "model": "openai/gpt-oss-120b",
+        "temperature" : 0,
+        "messages": [
+            {
+                "role": "user",
+                "temperature" : 0,
+                "content": [
+                    {"type": "text", "text": f"{description_prompt} + {prompt}"},
                 ]
-        }
+            }
+        ]
+    }
+    
     llm_as_a_judge = requests.post(url_API, headers=headers, json=payload_llm_as_a_judge, timeout=60)
     llm_as_a_judge = llm_as_a_judge.json()
     return llm_as_a_judge["choices"][0]["message"]["content"]
