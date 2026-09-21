@@ -84,7 +84,7 @@ def load_chunks():
  
 chunks = load_chunks()
 
-service_url = "https://devopsmgy6c2in11124330-euw1-29dsw10910-aiai.3dx-staging.3ds.com"
+service_url = "https://devopsmgy6c2in2164627-euw1-29dsw10917-aiai.3dx-staging.3ds.com/"
 mli_url = "https://euw1-mlistg-mlinference.3dx-staging.3ds.com"
 tenant = "euw1"
 username = "SVC_3DEXPERIENCE_KPI"
