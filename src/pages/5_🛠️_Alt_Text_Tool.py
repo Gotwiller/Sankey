@@ -221,9 +221,14 @@ if st.session_state.url:
     results = []
 
     def extract_description(text, field_name):
-        pattern = rf"{field_name}:\s*(.*?)(?=\n?[A-Z][a-zA-Z]*:\s|\Z)"
+        pattern = rf"\*{{0,2}}{field_name}\*{{0,2}}:\s*\*{{0,2}}(.*?)\*{{0,2}}(?=\n?\*{{0,2}}[A-Z][a-zA-Z]*:\s|\Z)"
         match = re.search(pattern, text, re.DOTALL)
-        return match.group(1).strip() if match else None
+        if not match:
+            return None
+        result = match.group(1).strip()
+        # nettoyage final au cas où des ** trainent encore (markdown imbriqué, etc.)
+        result = re.sub(r'\*{1,2}', '', result).strip()
+        return result
 
     with colG:
         colGG, colGD = st.columns(2)
