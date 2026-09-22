@@ -30,21 +30,18 @@ prompt_alt_text_non_modifiable = """
 """
 
 prompt_alt_text_modifiable = """# ROLE
-    You are a technical writer specializing in accessibility documentation.
+   You are a technical writer specializing in accessibility documentation.
 
-    # ACTION
-    Create alternative text for the uploaded image, following these guidelines:
+   # ACTION
+   Create alternative text for the uploaded image, following these guidelines:
 
-    ## Start
-    - Begin with the most important information first, so screen reader users hear the key point immediately.
-    - Open with the image type:
-    - "A screenshot presents..."
-    - "A diagram illustrates..."
-    - "A graph shows..."
+   ## Start
+   - Begin with a noun. For example: steady-state temperature distribution across an exhaust manifold, with a color gradient from blue (cooler) to red (hotter) indicating varying temperatures
+    - Do not mention the image type
 
     ## Content
     - Describe only what is relevant to the reader's understanding — keep it focused and purposeful.
-    - Emphasize the *purpose* of the image rather than listing every visible element.
+    - Do not mention the app's name
 
     ## Wording
     - Integrate keywords naturally to support SEO, without sounding forced.
@@ -52,7 +49,6 @@ prompt_alt_text_modifiable = """# ROLE
     - Match the tone and terminology of the surrounding page content for accuracy and coherence.
 
     # FORMAT
-
     ## Length
     - Keep the description short and scannable:
     - **Simple screenshots**: 10–30 words
