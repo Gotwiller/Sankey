@@ -1,24 +1,13 @@
-# Dashboard Streamlit
+# Dashboards Tiers X
 
-## Tabs
+Contains pages for Sankey and Advanced Metrics available in Tier X for the xHighlight and 3DStory applications
 
-### 1. Sankey
-Visualize data flows and relationships using Sankey diagrams.
+## Getting started
 
-### 2. Clustering
-Explore clustering analysis and patterns in your data.
-
-### 3. Dashboard
-General overview and key metrics dashboard.
-
-## Installation
-
-```bash
-pip install streamlit
-```
-
-## Usage
-
-```bash
-streamlit run Home.py
-```
+1. Clone the repository.
+2. Create a virtual environment (python -m venv venv)
+3. Activate it (venv/Scripts/activate)
+4. Install the dependencies required by the scripts. (pip install -r requirements.txt)
+5. Fill in the field in the .env.example file
+6. Rename the .env.example file to .env
+7. Launch the streamlit app (streamlit run src/Home.py)
