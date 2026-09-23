@@ -1,0 +1,5 @@
+,context_condition,describer,parser,response
+0,CRAFT Method,mistralai/Mistral-Small-4-119B-2603,mistralai/mistral-ocr,"""A screenshot presents the step-by-step process of replacing a printer cartridge, with the old cartridge removed and a new one being inserted."""
+1,CRAFT Method,mistralai/Mistral-Small-4-119B-2603,nvidia/nemotron-parse,"A screenshot presents the internal components of a computer case with a hard drive being installed, highlighting the process of connecting the drive to the motherboard and power supply."
+2,CRAFT Method,mistralai/mistral-medium-3.5-128B,mistralai/mistral-ocr,"A diagram illustrates a go-kart chassis with a rear spoiler, front and rear wheels, and a central seating area, highlighting the frame structure in blue."
+3,CRAFT Method,mistralai/mistral-medium-3.5-128B,nvidia/nemotron-parse,"A diagram illustrates a go-kart chassis with a rear spoiler, front and rear wheels, and a central seating area, highlighting the structural and aerodynamic components."

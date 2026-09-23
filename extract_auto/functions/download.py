@@ -9,21 +9,23 @@ from functions.timerange_generator import generate_time_ranges, format_filename_
 from dotenv import load_dotenv
 from cryptography.fernet import Fernet
 
+load_dotenv()
+#key = os.getenv("ENCRYPTION_KEY")
+username = os.getenv("DS_USERNAME")
+password = os.getenv("DS_PASSWORD")
+
 def download_data(app, date_min, date_max, delta_range_hours=24):
     apps = ["xH", "3DStory"]
     if app not in apps:
         raise ValueError(f"App must be one of {apps}")
     # Configuration du dossier de téléchargement
-    load_dotenv()
     project_path = os.getenv("PROJECT_PATH")
-    key = os.getenv("ENCRYPTION_KEY")
-    cipher_suite = Fernet(key)
+    #cipher_suite = Fernet(key)
     download_dir = os.path.join(project_path, "extract_auto", "Downloads", app)
 
     with open(os.path.join(project_path, "extract_auto", "functions","pw.enc"), 'rb') as f:
         encrypted_pw = f.read()
 
-    username = "gmx3"
     tenant_name = "3dexcite_analytics"
 
     date_debut = date_min + "T00:00:00.000Z"
@@ -62,7 +64,7 @@ def download_data(app, date_min, date_max, delta_range_hours=24):
         input_password = WebDriverWait(driver, 20).until(
             EC.visibility_of_element_located((By.ID, "password"))
         )
-        input_password.send_keys(cipher_suite.decrypt(encrypted_pw).decode())
+        input_password.send_keys(password)
 
         connection_button = WebDriverWait(driver, 20).until(
             EC.element_to_be_clickable((By.CSS_SELECTOR, "input.uwa-submit-submit"))
