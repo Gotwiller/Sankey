@@ -10,10 +10,15 @@ from dotenv import load_dotenv
 BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = BASE_DIR / "data" / "xH"
 
+st.set_page_config(layout="wide")
+
 # CSS pour masquer totalement la sidebar et réduire l'espace en haut
 st.markdown(
     """
     <style>
+        [data-testid="stSidebar"] {
+            display: none !important;
+        }
         /* Réduire l'espace en haut */
         .block-container {
                     padding-top: 3rem;
