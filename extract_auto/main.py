@@ -10,9 +10,12 @@ from dotenv import load_dotenv
 load_dotenv()
 project_path = os.getenv("PROJECT_PATH")
 
+###### Selection de l'app
+app = "xH"
+#app ="3DStory"
+
 if __name__ == "__main__":
     auto = True
-    app = "xH"
 
     if auto == True:
         yesterday = datetime.now() - timedelta(days=1)

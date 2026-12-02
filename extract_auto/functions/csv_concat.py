@@ -31,7 +31,7 @@ def csv_concat(app, liste_fichiers):
     last_file = liste_fichiers[-1]
     first_date = first_file.split("_")[1]
     last_date = last_file.split("_")[-1]
-    merged_filename = f"Merged_Data_{first_date}_{last_date}"
+    merged_filename = f"Merged_Data_{first_date}_{last_date}.csv"
 
     chemin = os.path.join(project_path, "extract_auto", "Downloads", app, "Periods", merged_filename)
     df.to_csv(chemin, index=False)
