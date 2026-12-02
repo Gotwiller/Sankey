@@ -3,16 +3,12 @@ from datetime import date, datetime, timedelta
 import pandas as pd
 from scripts import sankey_function as sf
 import os
+from pathlib import Path
 from dotenv import load_dotenv
 
 # Gestion de la variable d'environnement nécessaire à bash pour executer le code
-load_dotenv()
-project_path = os.getenv("PROJECT_PATH")
-st.set_page_config(
-    layout="wide",
-    page_title="Sankey xHighlight",
-    page_icon="🔀",
-)
+BASE_DIR = Path(__file__).resolve().parent.parent.parent
+DATA_DIR = BASE_DIR / "data" / "xH"
 
 # CSS pour masquer totalement la sidebar et réduire l'espace en haut
 st.markdown(
@@ -33,10 +29,10 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-df = pd.read_csv(project_path + "/data/xH/final_dataset.csv")
+df = pd.read_csv(DATA_DIR / "final_dataset.csv")
 
 ### Préparation des options du dropdown
-labels_df = pd.read_csv(project_path + "/data/xH/all_labels.csv")
+labels_df = pd.read_csv(DATA_DIR / "all_labels.csv")
 
 dropdown_options = [
         label for label in labels_df["label"].dropna().unique()
