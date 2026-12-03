@@ -8,7 +8,7 @@ from dotenv import load_dotenv
 
 # Gestion de la variable d'environnement nécessaire à bash pour executer le code
 BASE_DIR = Path(__file__).resolve().parent.parent
-DATA_DIR = BASE_DIR / "data" / "xH"
+DATA_DIR = BASE_DIR / "data"
 
 st.set_page_config(layout="wide")
 
@@ -31,7 +31,7 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-df = pd.read_csv(DATA_DIR / "final_dataset.csv")
+df = pd.read_csv(DATA_DIR / "dataset.csv")
 
 ### Préparation des options du dropdown
 labels_df = pd.read_csv(DATA_DIR / "all_labels.csv")
